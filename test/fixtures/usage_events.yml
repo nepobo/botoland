@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  chatbot: one
+  conversation: one
+  provider: MyString
+  model: MyString
+  source_channel: MyString
+  input_tokens: 1
+  output_tokens: 1
+  embedding_tokens: 1
+  total_tokens: 1
+  occurred_at: 2026-04-10 15:05:54
+
+two:
+  chatbot: two
+  conversation: two
+  provider: MyString
+  model: MyString
+  source_channel: MyString
+  input_tokens: 1
+  output_tokens: 1
+  embedding_tokens: 1
+  total_tokens: 1
+  occurred_at: 2026-04-10 15:05:54

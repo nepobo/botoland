@@ -1,0 +1,15 @@
+#!/bin/bash -e
+
+if [ -n "${DB_HOST:-}" ]; then
+  echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT:-5432}..."
+  until pg_isready -h "${DB_HOST}" -p "${DB_PORT:-5432}" -U "${POSTGRES_USER:-postgres}" >/dev/null 2>&1; do
+    sleep 1
+  done
+fi
+
+# If running the rails server or the development process manager, prepare the database.
+if [ "${1:-}" == "./bin/dev" ] || { [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; }; then
+  ./bin/rails db:prepare
+fi
+
+exec "${@}"

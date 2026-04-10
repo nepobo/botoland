@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  chatbot: one
+  provider: 1
+  external_identifier: MyString
+  status: 1
+  settings: 
+  last_delivery_status: MyString
+  last_inbound_at: 2026-04-10 15:05:51
+  last_outbound_error: MyText
+
+two:
+  chatbot: two
+  provider: 1
+  external_identifier: MyString
+  status: 1
+  settings: 
+  last_delivery_status: MyString
+  last_inbound_at: 2026-04-10 15:05:51
+  last_outbound_error: MyText

@@ -1,0 +1,24 @@
+<section class="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+  <div class="space-y-6">
+    <p class="text-sm font-medium uppercase tracking-[0.3em] text-cyan-300">Phase 1-2 foundation</p>
+    <h2 class="max-w-3xl text-4xl font-semibold tracking-tight text-white">Build and govern multiple AI bots inside one workspace.</h2>
+    <p class="max-w-2xl text-lg text-slate-300">Authentication, workspaces, roles, versioned bot configuration, PostgreSQL-backed RAG documents, and admin oversight are ready for the next implementation phases.</p>
+    <div class="flex gap-3">
+      <%= link_to "Create account", new_user_registration_path, class: "rounded-md bg-cyan-300 px-4 py-3 font-medium text-slate-950" %>
+      <%= link_to "Sign in", new_user_session_path, class: "rounded-md border border-slate-700 px-4 py-3 font-medium text-slate-100 hover:bg-slate-800" %>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl shadow-slate-950/40">
+    <div class="space-y-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+        <p class="text-sm text-slate-400">Workspace model</p>
+        <p class="mt-2 text-xl font-semibold text-white">Multiple bots, isolated usage statistics, shared governance</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+        <p class="text-sm text-slate-400">Bot versioning</p>
+        <p class="mt-2 text-xl font-semibold text-white">Draft, test, published, rollback-ready snapshots</p>
+      </div>
+    </div>
+  </div>
+</section>

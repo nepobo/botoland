@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Botoland" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Botoland">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight">Botoland</h1>
+          <p class="text-sm text-slate-400">Workspace-first AI bot platform</p>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <% if user_signed_in? %>
+            <span class="text-slate-300"><%= current_user.display_name %></span>
+            <% if current_user.platform_admin? %>
+              <%= link_to "Admin", admin_root_path, class: "rounded-md border border-slate-700 px-3 py-2 hover:bg-slate-800" %>
+            <% end %>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900" %>
+          <% else %>
+            <%= link_to "Sign in", new_user_session_path, class: "rounded-md border border-slate-700 px-3 py-2 hover:bg-slate-800" %>
+            <%= link_to "Create account", new_user_registration_path, class: "rounded-md bg-slate-100 px-3 py-2 font-medium text-slate-900" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 py-8">
+      <% if notice.present? %>
+        <div class="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"><%= notice %></div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"><%= alert %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

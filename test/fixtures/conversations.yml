@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  chatbot: one
+  chatbot_channel: one
+  external_user_id: MyString
+  started_at: 2026-04-10 15:05:52
+  last_message_at: 2026-04-10 15:05:52
+
+two:
+  chatbot: two
+  chatbot_channel: two
+  external_user_id: MyString
+  started_at: 2026-04-10 15:05:52
+  last_message_at: 2026-04-10 15:05:52

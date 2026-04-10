@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  chatbot: one
+  version_number: 1
+  system_prompt: MyText
+  model_settings: 
+  knowledge_base_revision: one
+  user: one
+  change_reason: MyString
+  active: false
+  published: false
+
+two:
+  chatbot: two
+  version_number: 1
+  system_prompt: MyText
+  model_settings: 
+  knowledge_base_revision: two
+  user: two
+  change_reason: MyString
+  active: false
+  published: false

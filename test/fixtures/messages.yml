@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  conversation: one
+  role: 1
+  content: MyText
+  redacted_content: MyText
+  token_count: 1
+  metadata: 
+
+two:
+  conversation: two
+  role: 1
+  content: MyText
+  redacted_content: MyText
+  token_count: 1
+  metadata: 
