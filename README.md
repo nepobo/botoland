@@ -21,6 +21,22 @@ docker compose run --rm app bin/rails db:prepare
 docker compose run --rm app bin/rails db:migrate
 ```
 
+### Seed the database
+
+Create admin user and demo data (development only):
+
+```bash
+docker compose run --rm app bin/rails db:seed
+```
+
+**Admin credentials:**
+- Email: `admin@botoland.example`
+- Password: `password123`
+
+**Demo user credentials (development/test only):**
+- Email: `demo@botoland.example`
+- Password: `password123`
+
 ### Run a Rails console
 
 ```bash
