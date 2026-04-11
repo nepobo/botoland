@@ -1,0 +1,26 @@
+section.space-y-8
+  .flex.items-end.justify-between
+    div
+      p.text-sm.font-medium.uppercase.tracking-[0.3em].text-indigo-600 Workspace dashboard
+      h2.mt-2.text-3xl.font-semibold.text-gray-900 Your workspaces
+
+  .grid.gap-4.md:grid-cols-2.xl:grid-cols-3
+    - @workspaces.each do |workspace|
+      = link_to workspace_path(workspace), class: "block" do
+        article.rounded-2xl.border.border-gray-200.bg-white.shadow.p-5.transition-all.hover:border-indigo-500.hover:shadow-lg
+          p.text-sm.text-gray-600 = workspace.slug
+          h3.mt-2.text-xl.font-semibold.text-gray-900 = workspace.name
+          p.mt-4.text-sm.text-gray-700 = pluralize(workspace.chatbots.size, "bot") + " configured in this workspace."
+    - if @workspaces.empty?
+      article.rounded-2xl.border.border-dashed.border-gray-300.bg-white.shadow.p-5.text-sm.text-gray-600
+        | No workspaces yet. The Phase 1-2 foundation is ready for your first seeded workspace.
+
+  section.rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+    h3.text-lg.font-semibold.text-gray-900 Recent audit activity
+    .mt-4.space-y-3
+      - @recent_audit_logs.each do |log|
+        .flex.items-center.justify-between.border-b.border-gray-200.pb-3.text-sm.last:border-b-0.last:pb-0
+          span.text-gray-900 = log.action
+          span.text-gray-600 = l(log.occurred_at, format: :short)
+      - if @recent_audit_logs.empty?
+        p.text-sm.text-gray-600 No audit activity yet.

@@ -1,0 +1,17 @@
+- is_user = message.role == "user"
+- flex_class = "flex #{is_user ? 'justify-end' : 'justify-start'}"
+- bubble_class = "max-w-3xl #{is_user ? 'bg-indigo-600' : 'bg-white border border-gray-200'} rounded-lg px-4 py-3 shadow-sm"
+- author_class = "text-sm font-medium #{is_user ? 'text-indigo-100' : 'text-gray-700'} mb-1"
+- content_class = "#{is_user ? 'text-white' : 'text-gray-900'} whitespace-pre-wrap"
+- token_class = "text-xs #{is_user ? 'text-indigo-200' : 'text-gray-500'} mt-2"
+div id=dom_id(message) class=flex_class
+  div class=bubble_class
+    .flex.items-start.space-x-2
+      div
+        p class=author_class
+          = is_user ? "You" : chatbot.name
+        div class=content_class
+          = message.content
+        - if message.token_count.to_i > 0
+          p class=token_class
+            | #{message.token_count} tokens

@@ -1,0 +1,17 @@
+section.grid.gap-8.lg:grid-cols-[1.2fr_0.8fr].lg:items-center
+  .space-y-6
+    p.text-sm.font-medium.uppercase.tracking-[0.3em].text-indigo-600 Phase 1-2 foundation
+    h2.max-w-3xl.text-4xl.font-semibold.tracking-tight.text-gray-900 Build and govern multiple AI bots inside one workspace.
+    p.max-w-2xl.text-lg.text-gray-700 Authentication, workspaces, roles, versioned bot configuration, PostgreSQL-backed RAG documents, and admin oversight are ready for the next implementation phases.
+    .flex.gap-3
+      = link_to "Create account", new_user_registration_path, class: "rounded-md bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700"
+      = link_to "Sign in", new_user_session_path, class: "rounded-md border border-gray-300 px-4 py-3 font-medium text-gray-700 hover:bg-gray-50"
+
+  .rounded-2xl.border.border-gray-200.bg-white.shadow-lg.p-6
+    .space-y-4
+      .rounded-xl.border.border-gray-200.bg-gray-50.p-4
+        p.text-sm.text-gray-600 Workspace model
+        p.mt-2.text-xl.font-semibold.text-gray-900 Multiple bots, isolated usage statistics, shared governance
+      .rounded-xl.border.border-gray-200.bg-gray-50.p-4
+        p.text-sm.text-gray-600 Bot versioning
+        p.mt-2.text-xl.font-semibold.text-gray-900 Draft, test, published, rollback-ready snapshots

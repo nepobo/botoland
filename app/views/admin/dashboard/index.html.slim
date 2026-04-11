@@ -1,0 +1,36 @@
+section.space-y-8
+  div
+    p.text-sm.font-medium.uppercase.tracking-[0.3em].text-indigo-600 Platform admin
+    h2.mt-2.text-3xl.font-semibold.text-gray-900 Operational overview
+
+  .flex.gap-3
+    = link_to "Manage Users", admin_users_path, class: "btn btn-primary"
+    = link_to "Manage Workspaces", admin_workspaces_path, class: "btn btn-primary"
+    = link_to t("admin.ai_agents.title"), admin_ai_agent_connections_path, class: "btn btn-primary"
+
+  .grid.gap-4.md:grid-cols-4
+    .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+      p.text-sm.text-gray-600 Users
+      p.mt-2.text-3xl.font-semibold.text-gray-900 = @users_count
+      = link_to "View all →", admin_users_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
+    .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+      p.text-sm.text-gray-600 Workspaces
+      p.mt-2.text-3xl.font-semibold.text-gray-900 = @workspaces_count
+      = link_to "View all →", admin_workspaces_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
+    .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+      p.text-sm.text-gray-600 Bots
+      p.mt-2.text-3xl.font-semibold.text-gray-900 = @chatbots_count
+    .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+      p.text-sm.text-gray-600 = t("admin.ai_agents.title")
+      p.mt-2.text-3xl.font-semibold.text-gray-900 = @ai_agent_connections_count
+      = link_to t("admin.ai_agents.manage"), admin_ai_agent_connections_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
+
+  section.rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+    h3.text-lg.font-semibold.text-gray-900 Recent audit logs
+    .mt-4.space-y-3
+      - @audit_logs.each do |log|
+        .flex.items-center.justify-between.border-b.border-gray-200.pb-3.text-sm.last:border-b-0.last:pb-0
+          span.text-gray-900 = log.action
+          span.text-gray-600 = l(log.occurred_at, format: :short)
+      - if @audit_logs.empty?
+        p.text-sm.text-gray-600 No audit logs yet.

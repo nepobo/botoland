@@ -1,18 +1,17 @@
 class ChatbotPolicy < ApplicationPolicy
-  def show?
-    workspace_policy.show?
-  end
+  delegate :show?, to: :workspace_policy
 
   def create?
     workspace_policy.update?
   end
 
-  def update?
-    workspace_policy.update?
-  end
+  delegate :update?, to: :workspace_policy
 
-  def destroy?
-    workspace_policy.destroy?
+  delegate :destroy?, to: :workspace_policy
+
+  # Document management permissions
+  def manage_documents?
+    workspace_policy.update?
   end
 
   class Scope < Scope

@@ -1,0 +1,104 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.items-center.space-x-3.mb-4
+        = link_to workspace_chatbot_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+          | ← #{t("documents.back_to_chatbot", chatbot_name: @chatbot.name)}
+      .flex.justify-between.items-center
+        div
+          h1.text-3xl.font-bold.text-gray-900 = t("documents.title")
+          p.mt-2.text-gray-600 = t("documents.manage", chatbot_name: @chatbot.name)
+        = link_to t("documents.upload"), new_workspace_chatbot_document_path(@workspace, @chatbot), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+    .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm = t("documents.stats.total")
+        p.text-2xl.font-bold.text-gray-900.mt-2 = @stats[:total]
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm = t("documents.stats.processed")
+        p.text-2xl.font-bold.text-green-600.mt-2 = @stats[:processed]
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm = t("documents.stats.pending")
+        p.text-2xl.font-bold.text-yellow-600.mt-2 = @stats[:pending]
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm = t("documents.stats.total_size")
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_to_human_size(@stats[:total_size])
+        p.text-xs.text-gray-500.mt-1 = t("documents.stats.max_size_note")
+
+    .bg-white.rounded-lg.shadow.overflow-hidden
+      .px-6.py-4.border-b.border-gray-200
+        h3.text-lg.font-medium.text-gray-900 = t("documents.title")
+
+      - if @documents.any?
+        .overflow-x-auto
+          table.min-w-full.divide-y.divide-gray-200
+            thead.bg-gray-50
+              tr
+                th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("documents.fields.filename")
+                th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("documents.fields.size")
+                th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("documents.fields.status")
+                th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("documents.fields.chunks")
+                th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("documents.fields.uploaded")
+                th.px-6.py-3.text-right.text-xs.font-medium.text-gray-500.uppercase.tracking-wider scope="col" = t("common.actions")
+            tbody.bg-white.divide-y.divide-gray-200
+              - @documents.each do |document|
+                tr.hover:bg-gray-50
+                  td.px-6.py-4.whitespace-nowrap
+                    .flex.items-center
+                      .flex-shrink-0
+                        svg.h-5.w-5.text-gray-400 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                          path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                      .ml-3
+                        .text-sm.font-medium.text-gray-900
+                          = link_to document.filename, workspace_chatbot_document_path(@workspace, @chatbot, document), class: "hover:text-indigo-600"
+                  td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500 = number_to_human_size(document.file_size_bytes)
+                  td.px-6.py-4.whitespace-nowrap
+                    - case document.extraction_status
+                    - when "processed"
+                      span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-green-100.text-green-800
+                        svg.-ml-0.5.mr-1.5.h-2.w-2.text-green-400 fill="currentColor" viewBox="0 0 8 8"
+                          circle cx="4" cy="4" r="3"
+                        = t("documents.statuses.processed")
+                    - when "pending"
+                      span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-yellow-100.text-yellow-800
+                        svg.-ml-0.5.mr-1.5.h-2.w-2.text-yellow-400.animate-pulse fill="currentColor" viewBox="0 0 8 8"
+                          circle cx="4" cy="4" r="3"
+                        = t("documents.statuses.pending")
+                    - when "failed"
+                      span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-red-100.text-red-800
+                        svg.-ml-0.5.mr-1.5.h-2.w-2.text-red-400 fill="currentColor" viewBox="0 0 8 8"
+                          circle cx="4" cy="4" r="3"
+                        = t("documents.statuses.failed")
+                  td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500 = document.chatbot_document_chunks.count
+                  td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500
+                    = time_ago_in_words(document.created_at)
+                    |  #{t("common.ago")}
+                  td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium.space-x-2
+                    = link_to t("common.view"), workspace_chatbot_document_path(@workspace, @chatbot, document), class: "text-indigo-600 hover:text-indigo-900"
+                    - if document.failed?
+                      = button_to "Reindex", reindex_workspace_chatbot_document_path(@workspace, @chatbot, document), method: :post, class: "text-yellow-600 hover:text-yellow-900"
+                    = button_to t("common.delete"), workspace_chatbot_document_path(@workspace, @chatbot, document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, class: "text-red-600 hover:text-red-900"
+
+        - if @documents.respond_to?(:total_pages) && @documents.total_pages > 1
+          .px-6.py-4.border-t.border-gray-200
+            = paginate @documents, theme: "twitter-bootstrap-4"
+      - else
+        .px-6.py-12.text-center
+          svg.mx-auto.h-12.w-12.text-gray-400 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+          h3.mt-2.text-sm.font-medium.text-gray-900 = t("documents.no_documents")
+          p.mt-1.text-sm.text-gray-500 = t("documents.no_documents_help")
+          .mt-6
+            = link_to t("documents.upload"), new_workspace_chatbot_document_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+
+    .mt-6.bg-blue-50.border.border-blue-200.rounded-lg.p-4
+      .flex
+        .flex-shrink-0
+          svg.h-5.w-5.text-blue-400 fill="currentColor" viewBox="0 0 20 20"
+            path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"
+        .ml-3
+          h3.text-sm.font-medium.text-blue-800 = t("documents.help.about_title")
+          .mt-2.text-sm.text-blue-700
+            ul.list-disc.pl-5.space-y-1
+              - t("documents.help.about_items").each do |item|
+                li = item

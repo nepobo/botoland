@@ -5,7 +5,7 @@ class ChatbotVersion < ApplicationRecord
 
   validates :version_number, :change_reason, presence: true
   validates :version_number, uniqueness: { scope: :chatbot_id }
-  validates :system_prompt, length: { maximum: 20000 }
+  validates :system_prompt, length: { maximum: 20_000 }
 
   def creator
     user

@@ -1,0 +1,101 @@
+.container.mx-auto.px-4.py-8
+  .flex.justify-between.items-center.mb-6
+    div
+      h1.text-3xl.font-bold.text-gray-900 = @workspace.name
+      p.text-gray-600.mt-1 Workspace Details
+    .flex.space-x-3
+      = link_to "Back to List", admin_workspaces_path, class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+      = link_to "Edit", edit_admin_workspace_path(@workspace), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+  .bg-white.rounded-lg.shadow.p-6.mb-6
+    h2.text-xl.font-semibold.text-gray-900.mb-4 Information
+    dl.grid.grid-cols-1.md:grid-cols-2.gap-4
+      div
+        dt.text-sm.font-medium.text-gray-600 Slug
+        dd.mt-1.text-sm.text-gray-900 = @workspace.slug
+      div
+        dt.text-sm.font-medium.text-gray-600 Owner
+        dd.mt-1.text-sm.text-gray-900 = @workspace.owner&.email || "N/A"
+      div
+        dt.text-sm.font-medium.text-gray-600 Status
+        dd.mt-1
+          - if @workspace.active
+            span.px-2.inline-flex.text-xs.leading-5.font-semibold.rounded-full.bg-green-100.text-green-800 Active
+          - else
+            span.px-2.inline-flex.text-xs.leading-5.font-semibold.rounded-full.bg-red-100.text-red-800 Inactive
+      div
+        dt.text-sm.font-medium.text-gray-600 Created
+        dd.mt-1.text-sm.text-gray-900 = @workspace.created_at.strftime("%B %d, %Y at %I:%M %p")
+
+  .grid.grid-cols-1.md:grid-cols-4.gap-4.mb-6
+    .bg-white.rounded-lg.shadow.p-6
+      .text-sm.text-gray-600 Total Bots
+      .text-2xl.font-bold.text-gray-900 = @chatbots.count
+    .bg-white.rounded-lg.shadow.p-6
+      .text-sm.text-gray-600 Published Bots
+      .text-2xl.font-bold.text-green-600 = @stats["published"] || 0
+    .bg-white.rounded-lg.shadow.p-6
+      .text-sm.text-gray-600 Test Bots
+      .text-2xl.font-bold.text-yellow-600 = @stats["test"] || 0
+    .bg-white.rounded-lg.shadow.p-6
+      .text-sm.text-gray-600 Members
+      .text-2xl.font-bold.text-indigo-600 = @members.count
+
+  .bg-white.rounded-lg.shadow.mb-6
+    .px-6.py-4.border-b.border-gray-200
+      h2.text-xl.font-semibold.text-gray-900
+        | Chatbots (#{@chatbots.count})
+    - if @chatbots.any?
+      .divide-y.divide-gray-200
+        - @chatbots.each do |chatbot|
+          .px-6.py-4
+            .flex.items-center.justify-between
+              div
+                h3.text-lg.font-medium.text-gray-900 = chatbot.name
+                p.text-sm.text-gray-600.mt-1 = chatbot.description
+                .flex.items-center.mt-2.space-x-3
+                  span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{chatbot.status == 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}"
+                    = chatbot.status.titleize
+                  span.text-xs.text-gray-500
+                    = chatbot.ai_provider&.titleize
+                    |  · #{chatbot.ai_model}
+              div
+                = link_to "View Bot", workspace_chatbot_path(@workspace, chatbot), class: "text-indigo-600 hover:text-indigo-900 text-sm"
+    - else
+      .px-6.py-12.text-center.text-gray-500 No chatbots yet
+
+  .bg-white.rounded-lg.shadow.mb-6
+    .px-6.py-4.border-b.border-gray-200
+      h2.text-xl.font-semibold.text-gray-900
+        | Members (#{@members.count})
+    .overflow-x-auto
+      table.min-w-full.divide-y.divide-gray-200
+        thead.bg-gray-50
+          tr
+            th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider User
+            th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Email
+            th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Role
+            th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Joined
+        tbody.bg-white.divide-y.divide-gray-200
+          - @members.each do |membership|
+            tr
+              td.px-6.py-4.whitespace-nowrap.text-sm.font-medium.text-gray-900 = membership.user.display_name
+              td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-900 = membership.user.email
+              td.px-6.py-4.whitespace-nowrap
+                span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full #{membership.owner? ? 'bg-blue-100 text-blue-800' : membership.workspace_admin? ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'}"
+                  = membership.role.titleize.gsub("_", " ")
+              td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500 = membership.created_at.strftime("%b %d, %Y")
+
+  .bg-white.rounded-lg.shadow
+    .px-6.py-4.border-b.border-gray-200
+      h2.text-xl.font-semibold.text-gray-900 Recent Activity
+    .px-6.py-4
+      - if @recent_activity.any?
+        .space-y-3
+          - @recent_activity.each do |log|
+            .flex.items-center.justify-between.border-b.border-gray-200.pb-3.last:border-b-0
+              span.text-sm.text-gray-900 = log.action
+              span.text-sm.text-gray-500
+                | #{time_ago_in_words(log.occurred_at)} ago
+      - else
+        p.text-sm.text-gray-500 No recent activity

@@ -1,5 +1,10 @@
 #!/bin/bash -e
 
+# Remove stale PID files to prevent server startup issues
+if [ -f tmp/pids/server.pid ]; then
+  rm -f tmp/pids/server.pid
+fi
+
 if [ -n "${DB_HOST:-}" ]; then
   echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT:-5432}..."
   until pg_isready -h "${DB_HOST}" -p "${DB_PORT:-5432}" -U "${POSTGRES_USER:-postgres}" >/dev/null 2>&1; do

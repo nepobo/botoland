@@ -1,0 +1,40 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.items-center.space-x-3.mb-4
+        = link_to workspace_path(@workspace), class: "text-gray-600 hover:text-gray-900" do
+          | ← #{t("knowledge_bases.back_to_workspace", workspace_name: @workspace.name)}
+      .flex.justify-between.items-center
+        div
+          h1.text-3xl.font-bold.text-gray-900 = t("knowledge_bases.title")
+          p.mt-2.text-gray-600 = t("knowledge_bases.manage", workspace_name: @workspace.name)
+        = link_to t("knowledge_bases.new"), new_workspace_knowledge_base_path(@workspace), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+    - if @knowledge_bases.any?
+      .grid.grid-cols-1.md:grid-cols-2.xl:grid-cols-3.gap-6
+        - @knowledge_bases.each do |knowledge_base|
+          .bg-white.rounded-lg.shadow.p-6
+            .flex.items-start.justify-between.gap-4
+              div
+                h2.text-xl.font-semibold.text-gray-900 = link_to knowledge_base.name, workspace_knowledge_base_path(@workspace, knowledge_base), class: "hover:text-indigo-600"
+                p.mt-1.text-sm.text-gray-500 = knowledge_base.slug
+              span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-indigo-100.text-indigo-800
+                = pluralize(knowledge_base.chatbots.count, t("knowledge_bases.bot_usage_suffix"))
+            - if knowledge_base.description.present?
+              p.mt-4.text-sm.text-gray-600 = knowledge_base.description
+            .mt-6.grid.grid-cols-2.gap-4.text-sm
+              div
+                p.text-gray-500 = t("knowledge_bases.stats.documents")
+                p.mt-1.text-lg.font-semibold.text-gray-900 = knowledge_base.chatbot_documents.count
+              div
+                p.text-gray-500 = t("knowledge_bases.stats.size")
+                p.mt-1.text-lg.font-semibold.text-gray-900 = number_to_human_size(knowledge_base.chatbot_documents.sum(:file_size_bytes))
+            .mt-6.flex.items-center.justify-between
+              = link_to t("common.view"), workspace_knowledge_base_path(@workspace, knowledge_base), class: "text-indigo-600 hover:text-indigo-900"
+              = link_to t("common.edit"), edit_workspace_knowledge_base_path(@workspace, knowledge_base), class: "text-gray-600 hover:text-gray-900"
+    - else
+      .bg-white.rounded-lg.shadow.p-10.text-center
+        h2.text-lg.font-semibold.text-gray-900 = t("knowledge_bases.empty_title")
+        p.mt-2.text-gray-600 = t("knowledge_bases.empty_text")
+        .mt-6
+          = link_to t("knowledge_bases.new"), new_workspace_knowledge_base_path(@workspace), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"

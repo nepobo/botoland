@@ -1,0 +1,44 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.items-center.space-x-3.mb-4
+        = link_to workspace_knowledge_base_path(@workspace, @knowledge_base), class: "text-gray-600 hover:text-gray-900" do
+          | ← #{t("knowledge_bases.back_to_base", name: @knowledge_base.name)}
+      .flex.justify-between.items-center
+        div
+          h1.text-3xl.font-bold.text-gray-900 = @document.filename
+          p.mt-2.text-sm.text-gray-500 = @knowledge_base.name
+        = button_to t("common.delete"), workspace_knowledge_base_document_path(@workspace, @knowledge_base, @document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, class: "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+
+    .grid.grid-cols-1.md:grid-cols-3.gap-6.mb-8
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Total Chunks
+        p.text-2xl.font-bold.text-gray-900.mt-2 = @document.chatbot_document_chunks.count
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Content Size
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_to_human_size(@document.content_text.bytesize)
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Characters
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@document.content_text.length)
+
+    .bg-white.rounded-lg.shadow.mb-6
+      .px-6.py-4.border-b.border-gray-200
+        h3.text-lg.font-medium.text-gray-900 Content Preview
+      .p-6
+        .text-sm.text-gray-700.bg-gray-50.p-4.rounded-lg.overflow-auto.font-mono style="white-space: pre-wrap;" = @document.content_text
+
+    - if @chunks.any?
+      .bg-white.rounded-lg.shadow
+        .px-6.py-4.border-b.border-gray-200
+          h3.text-lg.font-medium.text-gray-900 Document Chunks
+        .divide-y.divide-gray-200
+          - @chunks.each do |chunk|
+            .px-6.py-4
+              .flex.justify-between.items-start.mb-2
+                span.text-xs.font-medium.text-gray-500
+                  | Chunk ##{chunk.position}
+                - if chunk.token_count
+                  span.text-xs.text-gray-500
+                    | #{chunk.token_count} tokens
+              .text-sm.text-gray-700.bg-gray-50.p-3.rounded
+                pre.whitespace-pre-wrap.font-mono.text-xs = chunk.content.truncate(500)

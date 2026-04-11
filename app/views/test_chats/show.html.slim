@@ -1,0 +1,55 @@
+.h-screen.bg-gray-50.flex.flex-col
+  .bg-white.border-b.border-gray-200.px-6.py-4.shadow-sm
+    .flex.items-center.justify-between
+      div
+        .flex.items-center.space-x-3
+          = link_to workspace_chatbot_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+            | ← Back
+        h1.text-xl.font-bold.text-gray-900.mt-2
+          | Test Chat: #{@chatbot.name}
+        .flex.items-center.mt-2.space-x-2.text-sm.text-gray-600
+          span
+            = @chatbot.ai_provider&.titleize
+            |  · #{@chatbot.ai_model}
+          span ·
+          - logging_class = @chatbot.logging_mode == "logging_disabled" ? "text-red-600" : "text-gray-600"
+          span class=logging_class
+            = @chatbot.logging_mode&.titleize
+          - if @masked_api_key
+            span ·
+            span.text-xs.text-gray-500
+              | API Key: 
+              code.bg-gray-100.px-1.rounded = @masked_api_key
+          - if @provider_metadata && @provider_metadata[:api_version]
+            span ·
+            span.text-xs.text-blue-600
+              | API: 
+              code.bg-blue-50.px-1.rounded = "/#{@provider_metadata[:api_version]}"
+      .flex.items-center.space-x-4
+        .text-sm.text-gray-600
+          span.font-medium.text-gray-900 = @rag_stats[:indexed_chunks]
+          |  chunks indexed
+        = button_to "Clear History", clear_history_workspace_chatbot_test_chat_path(@workspace, @chatbot), method: :delete, data: { confirm: "Are you sure you want to clear the chat history?" }, class: "px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50"
+
+  #chat-messages.flex-1.overflow-y-auto.px-6.py.space-y-4.print:p-0 data-controller="chat"
+    - if @messages.any?
+      - @messages.each do |message|
+        = render "message", message: message, chatbot: @chatbot
+    - else
+      #chat-empty-state.h-full.flex.items-center.justify-center
+        .text-center
+          .text-6xl.mb-4 💬
+          h3.text-xl.font-medium.text-gray-900.mb-2 Start a conversation
+          p.text-gray-600 Type a message below to test your chatbot
+
+    #typing-indicator.hidden.justify-start
+      .max-w-3xl.bg-white.border.border-gray-200.rounded-lg.px-4.py-3.shadow-sm
+        .flex.items-center.space-x-2
+          .w-2.h-2.bg-gray-400.rounded-full.animate-bounce style="animation-delay: 0ms"
+          .w-2.h-2.bg-gray-400.rounded-full.animate-bounce style="animation-delay: 150ms"
+          .w-2.h-2.bg-gray-400.rounded-full.animate-bounce style="animation-delay: 300ms"
+
+  #chat-errors
+
+  #chat-form-container.bg-white.border-t.border-gray-200.px-6.py-4
+    = render "form", workspace: @workspace, chatbot: @chatbot

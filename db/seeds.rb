@@ -2,7 +2,7 @@
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 
-puts "🌱 Seeding database..."
+Rails.logger.debug "🌱 Seeding database..."
 
 # Create platform admin user
 admin = User.find_or_initialize_by(email: "admin@botoland.example") do |u|
@@ -16,9 +16,9 @@ end
 
 if admin.new_record?
   admin.save!
-  puts "✅ Created platform admin: #{admin.email}"
+  Rails.logger.debug { "✅ Created platform admin: #{admin.email}" }
 else
-  puts "ℹ️  Platform admin already exists: #{admin.email}"
+  Rails.logger.debug { "ℹ️  Platform admin already exists: #{admin.email}" }
 end
 
 # Create demo workspace and bot (development/test only)
@@ -34,10 +34,51 @@ unless Rails.env.production?
 
   if demo_user.new_record?
     demo_user.save!
-    puts "✅ Created demo user: #{demo_user.email}"
+    Rails.logger.debug { "✅ Created demo user: #{demo_user.email}" }
   else
-    puts "ℹ️  Demo user already exists: #{demo_user.email}"
+    Rails.logger.debug { "ℹ️  Demo user already exists: #{demo_user.email}" }
   end
+
+  # Additional test users
+  alice = User.find_or_initialize_by(email: "alice@example.com") do |u|
+    u.first_name = "Alice"
+    u.last_name = "Johnson"
+    u.password = "password123"
+    u.password_confirmation = "password123"
+    u.confirmed_at = Time.current
+  end
+  alice.save! if alice.new_record?
+  Rails.logger.debug alice.new_record? ? "✅ Created user: alice@example.com" : "ℹ️  User exists: alice@example.com"
+
+  bob = User.find_or_initialize_by(email: "bob@example.com") do |u|
+    u.first_name = "Bob"
+    u.last_name = "Smith"
+    u.password = "password123"
+    u.password_confirmation = "password123"
+    u.confirmed_at = Time.current
+  end
+  bob.save! if bob.new_record?
+  Rails.logger.debug bob.new_record? ? "✅ Created user: bob@example.com" : "ℹ️  User exists: bob@example.com"
+
+  carol = User.find_or_initialize_by(email: "carol@example.com") do |u|
+    u.first_name = "Carol"
+    u.last_name = "Williams"
+    u.password = "password123"
+    u.password_confirmation = "password123"
+    u.confirmed_at = Time.current
+  end
+  carol.save! if carol.new_record?
+  Rails.logger.debug carol.new_record? ? "✅ Created user: carol@example.com" : "ℹ️  User exists: carol@example.com"
+
+  david = User.find_or_initialize_by(email: "david@example.com") do |u|
+    u.first_name = "David"
+    u.last_name = "Brown"
+    u.password = "password123"
+    u.password_confirmation = "password123"
+    u.confirmed_at = Time.current
+  end
+  david.save! if david.new_record?
+  Rails.logger.debug david.new_record? ? "✅ Created user: david@example.com" : "ℹ️  User exists: david@example.com"
 
   # Demo workspace
   workspace = Workspace.find_or_initialize_by(slug: "demo-workspace") do |w|
@@ -47,9 +88,58 @@ unless Rails.env.production?
 
   if workspace.new_record?
     workspace.save!
-    puts "✅ Created demo workspace: #{workspace.name}"
+    Rails.logger.debug { "✅ Created demo workspace: #{workspace.name}" }
   else
-    puts "ℹ️  Demo workspace already exists: #{workspace.name}"
+    Rails.logger.debug { "ℹ️  Demo workspace already exists: #{workspace.name}" }
+  end
+
+  # Add team members to demo workspace
+  unless workspace.workspace_memberships.exists?(user: alice)
+    workspace.workspace_memberships.create!(user: alice, role: :workspace_admin)
+    Rails.logger.debug "✅ Added Alice as workspace admin to Demo Workspace"
+  end
+
+  unless workspace.workspace_memberships.exists?(user: bob)
+    workspace.workspace_memberships.create!(user: bob, role: :operator)
+    Rails.logger.debug "✅ Added Bob as operator to Demo Workspace"
+  end
+
+  # Alice's workspace
+  alice_workspace = Workspace.find_or_initialize_by(slug: "alice-workspace") do |w|
+    w.name = "Alice's Workspace"
+    w.owner = alice
+  end
+
+  if alice_workspace.new_record?
+    alice_workspace.save!
+    Rails.logger.debug { "✅ Created Alice's workspace: #{alice_workspace.name}" }
+  else
+    Rails.logger.debug { "ℹ️  Alice's workspace already exists: #{alice_workspace.name}" }
+  end
+
+  # Add Carol as workspace admin to Alice's workspace
+  unless alice_workspace.workspace_memberships.exists?(user: carol)
+    alice_workspace.workspace_memberships.create!(user: carol, role: :workspace_admin)
+    Rails.logger.debug "✅ Added Carol as workspace admin to Alice's Workspace"
+  end
+
+  # Bob's workspace
+  bob_workspace = Workspace.find_or_initialize_by(slug: "bob-workspace") do |w|
+    w.name = "Bob's Workspace"
+    w.owner = bob
+  end
+
+  if bob_workspace.new_record?
+    bob_workspace.save!
+    Rails.logger.debug { "✅ Created Bob's workspace: #{bob_workspace.name}" }
+  else
+    Rails.logger.debug { "ℹ️  Bob's workspace already exists: #{bob_workspace.name}" }
+  end
+
+  # Add David as operator to Bob's workspace
+  unless bob_workspace.workspace_memberships.exists?(user: david)
+    bob_workspace.workspace_memberships.create!(user: david, role: :operator)
+    Rails.logger.debug "✅ Added David as operator to Bob's Workspace"
   end
 
   # Demo chatbot
@@ -64,7 +154,7 @@ unless Rails.env.production?
 
   if chatbot.new_record?
     chatbot.save!
-    puts "✅ Created demo chatbot: #{chatbot.name}"
+    Rails.logger.debug { "✅ Created demo chatbot: #{chatbot.name}" }
 
     # Create initial bot version
     version = ChatbotVersion.create!(
@@ -81,21 +171,103 @@ unless Rails.env.production?
     )
 
     chatbot.update!(active_version: version)
-    puts "✅ Created initial bot version"
+    Rails.logger.debug "✅ Created initial bot version"
   else
-    puts "ℹ️  Demo chatbot already exists: #{chatbot.name}"
+    Rails.logger.debug { "ℹ️  Demo chatbot already exists: #{chatbot.name}" }
+  end
+
+  # Alice's chatbot
+  alice_bot = Chatbot.find_or_initialize_by(workspace: alice_workspace, slug: "support-bot") do |bot|
+    bot.name = "Support Bot"
+    bot.description = "Customer support assistant"
+    bot.ai_provider = "openai"
+    bot.ai_model = "gpt-4"
+    bot.status = :test
+    bot.logging_mode = :masked_logging
+  end
+
+  if alice_bot.new_record?
+    alice_bot.save!
+    Rails.logger.debug { "✅ Created Alice's chatbot: #{alice_bot.name}" }
+
+    version = ChatbotVersion.create!(
+      chatbot: alice_bot,
+      user: alice,
+      version_number: 1,
+      system_prompt: "You are a customer support assistant. Be professional and helpful.",
+      model_settings: { temperature: 0.5, max_tokens: 800 },
+      change_reason: "Initial version",
+      active: true
+    )
+
+    alice_bot.update!(active_version: version)
+    Rails.logger.debug "✅ Created Alice's bot version"
+  end
+
+  # Bob's chatbot
+  bob_bot = Chatbot.find_or_initialize_by(workspace: bob_workspace, slug: "qa-bot") do |bot|
+    bot.name = "Q&A Bot"
+    bot.description = "Question answering bot"
+    bot.ai_provider = "openai"
+    bot.ai_model = "gpt-4"
+    bot.status = :draft
+    bot.logging_mode = :full_logging
+  end
+
+  if bob_bot.new_record?
+    bob_bot.save!
+    Rails.logger.debug { "✅ Created Bob's chatbot: #{bob_bot.name}" }
+
+    version = ChatbotVersion.create!(
+      chatbot: bob_bot,
+      user: bob,
+      version_number: 1,
+      system_prompt: "You are a knowledgeable Q&A assistant.",
+      model_settings: { temperature: 0.3, max_tokens: 1500 },
+      change_reason: "Initial version",
+      active: true
+    )
+
+    bob_bot.update!(active_version: version)
+    Rails.logger.debug "✅ Created Bob's bot version"
   end
 end
 
-puts "🎉 Seeding complete!"
-puts ""
-puts "Platform Admin credentials:"
-puts "  Email:    admin@botoland.example"
-puts "  Password: password123"
+Rails.logger.debug "🎉 Seeding complete!"
+Rails.logger.debug ""
+Rails.logger.debug "=" * 60
+Rails.logger.debug "Platform Admin credentials:"
+Rails.logger.debug "  Email:    admin@botoland.example"
+Rails.logger.debug "  Password: password123"
 
 unless Rails.env.production?
-  puts ""
-  puts "Demo User credentials:"
-  puts "  Email:    demo@botoland.example"
-  puts "  Password: password123"
+  Rails.logger.debug ""
+  Rails.logger.debug "Test User Credentials (all passwords: password123):"
+  Rails.logger.debug "-" * 60
+  Rails.logger.debug "Demo User (Workspace Owner):"
+  Rails.logger.debug "  Email:    demo@botoland.example"
+  Rails.logger.debug ""
+  Rails.logger.debug "Alice Johnson (Has own workspace + Workspace Admin in Demo):"
+  Rails.logger.debug "  Email:    alice@example.com"
+  Rails.logger.debug ""
+  Rails.logger.debug "Bob Smith (Has own workspace + Operator in Demo):"
+  Rails.logger.debug "  Email:    bob@example.com"
+  Rails.logger.debug ""
+  Rails.logger.debug "Carol Williams (Workspace Admin in Alice's workspace):"
+  Rails.logger.debug "  Email:    carol@example.com"
+  Rails.logger.debug ""
+  Rails.logger.debug "David Brown (Operator in Bob's workspace):"
+  Rails.logger.debug "  Email:    david@example.com"
+  Rails.logger.debug "=" * 60
+  Rails.logger.debug ""
+  Rails.logger.debug "Workspaces created:"
+  Rails.logger.debug "  - Demo Workspace (owner: demo@botoland.example)"
+  Rails.logger.debug "  - Alice's Workspace (owner: alice@example.com)"
+  Rails.logger.debug "  - Bob's Workspace (owner: bob@example.com)"
+  Rails.logger.debug ""
+  Rails.logger.debug "Chatbots created:"
+  Rails.logger.debug "  - Demo Bot (Demo Workspace, status: draft)"
+  Rails.logger.debug "  - Support Bot (Alice's Workspace, status: test)"
+  Rails.logger.debug "  - Q&A Bot (Bob's Workspace, status: draft)"
+  Rails.logger.debug "=" * 60
 end

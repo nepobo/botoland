@@ -1,0 +1,66 @@
+.container.mx-auto.px-4.py-8
+  .flex.justify-between.items-center.mb-6
+    h1.text-3xl.font-bold Team Members
+    = link_to "Back to Workspace", workspace_path(@workspace), class: "btn btn-secondary"
+
+  .bg-white.rounded-lg.shadow.p-6.mb-6
+    h2.text-xl.font-semibold.mb-4 Add Team Member
+    = form_with model: @pending_invitation, url: workspace_members_path(@workspace), class: "space-y-4" do |f|
+      - if @pending_invitation.errors.any?
+        .bg-red-50.border.border-red-200.rounded-md.p-4
+          ul.list-disc.list-inside.text-sm.text-red-700
+            - @pending_invitation.errors.full_messages.each do |message|
+              li = message
+
+      .grid.grid-cols-1.md:grid-cols-3.gap-4
+        .md:col-span-2
+          = f.label :email, "User Email", class: "block text-sm font-medium text-gray-700 mb-1"
+          = f.email_field :email, placeholder: "user@example.com", class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", required: true
+          p.mt-1.text-sm.text-gray-500 The user must already have an account on the platform
+
+        div
+          = f.label :role, class: "block text-sm font-medium text-gray-700 mb-1"
+          = f.select :role, options_for_select([["Operator (View only)", "operator"], ["Workspace Admin (Full access)", "workspace_admin"]], @pending_invitation.role || "operator"), {}, class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+
+      .flex.justify-end
+        = f.submit "Add Member", class: "btn btn-primary"
+
+  .bg-white.rounded-lg.shadow.overflow-hidden
+    table.min-w-full.divide-y.divide-gray-200
+      thead.bg-gray-50
+        tr
+          th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Member
+          th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Email
+          th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Role
+          th.px-6.py-3.text-left.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Added
+          th.px-6.py-3.text-right.text-xs.font-medium.text-gray-500.uppercase.tracking-wider Actions
+      tbody.bg-white.divide-y.divide-gray-200
+        - @memberships.each do |membership|
+          tr
+            td.px-6.py-4.whitespace-nowrap
+              .text-sm.font-medium.text-gray-900 = membership.user.display_name
+            td.px-6.py-4.whitespace-nowrap
+              .text-sm.text-gray-900 = membership.user.email
+            td.px-6.py-4.whitespace-nowrap
+              - if membership.owner?
+                span.px-2.inline-flex.text-xs.leading-5.font-semibold.rounded-full.bg-blue-100.text-blue-800 Owner
+              - else
+                = form_with model: membership, url: workspace_member_path(@workspace, membership), method: :patch, class: "inline-block" do |f|
+                  = f.select :role, options_for_select([["Operator", "operator"], ["Workspace Admin", "workspace_admin"]], membership.role), {}, class: "text-sm rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500", onchange: "this.form.submit()"
+            td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500 = membership.created_at.strftime("%b %d, %Y")
+            td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium
+              - unless membership.owner?
+                = button_to "Remove", workspace_member_path(@workspace, membership), method: :delete, class: "text-red-600 hover:text-red-900", data: { confirm: "Are you sure you want to remove #{membership.user.email} from this workspace?" }
+
+  .mt-6.bg-blue-50.border.border-blue-200.rounded-lg.p-4
+    h3.text-sm.font-medium.text-blue-900.mb-2 Role Permissions:
+    ul.text-sm.text-blue-800.space-y-1
+      li
+        strong Owner:
+        |  Full access, cannot be removed or changed
+      li
+        strong Workspace Admin:
+        |  Can manage bots, documents, channels, and team members
+      li
+        strong Operator:
+        |  Can view bots and statistics, limited editing access

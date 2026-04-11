@@ -3,13 +3,71 @@ Rails.application.routes.draw do
   authenticated :user do
     root "dashboard#index", as: :authenticated_root
 
+    # Workspaces and chatbots
+    resources :workspaces do
+      resources :knowledge_bases do
+        resources :documents, controller: "knowledge_base_documents", except: %i[index edit update] do
+          member do
+            post :reindex
+          end
+        end
+      end
+
+      resources :chatbots do
+        member do
+          post :publish
+          post :unpublish
+        end
+
+        # Test chat for the chatbot
+        resource :test_chat, only: [:show] do
+          post :send_message
+          post :stream_message
+          delete :clear_history
+        end
+
+        # Channels
+        resources :channels, controller: "chatbot_channels"
+
+        # Statistics
+        get :statistics, to: "chatbot_statistics#show"
+      end
+
+      # Workspace members
+      resources :members, controller: "workspace_members", only: %i[index create update destroy]
+    end
+
     namespace :admin do
       root "dashboard#index"
+      resources :ai_agent_connections, path: "ai-agents", except: %i[show destroy] do
+        member do
+          post :test_connection
+          post :toggle_block
+        end
+      end
+      resources :users do
+        member do
+          post :toggle_platform_admin
+          post :toggle_active
+        end
+      end
+      resources :workspaces do
+        member do
+          post :toggle_active
+        end
+      end
     end
   end
 
   unauthenticated do
     root "home#index"
+  end
+
+  # Webhook endpoints
+  namespace :webhooks do
+    post "telegram/:chatbot_id", to: "telegram#create"
+    post "vk/:chatbot_id", to: "vk#create"
+    post "max/:chatbot_id", to: "max#create"
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -21,5 +79,4 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
 end

@@ -1,0 +1,118 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.items-center.space-x-3.mb-4
+        = link_to workspace_chatbot_documents_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+          | ← Back to Documents
+      .flex.justify-between.items-center
+        div
+          h1.text-3xl.font-bold.text-gray-900 = @document.filename
+          .flex.items-center.mt-3.space-x-3
+            - case @document.extraction_status
+            - when "processed"
+              span.inline-flex.items-center.px-3.py-1.rounded-full.text-sm.font-medium.bg-green-100.text-green-800
+                svg.-ml-0.5.mr-1.5.h-2.w-2.text-green-400 fill="currentColor" viewBox="0 0 8 8"
+                  circle cx="4" cy="4" r="3"
+                | Indexed
+            - when "pending"
+              span.inline-flex.items-center.px-3.py-1.rounded-full.text-sm.font-medium.bg-yellow-100.text-yellow-800
+                svg.-ml-0.5.mr-1.5.h-2.w-2.text-yellow-400.animate-pulse fill="currentColor" viewBox="0 0 8 8"
+                  circle cx="4" cy="4" r="3"
+                | Indexing...
+            - when "failed"
+              span.inline-flex.items-center.px-3.py-1.rounded-full.text-sm.font-medium.bg-red-100.text-red-800
+                svg.-ml-0.5.mr-1.5.h-2.w-2.text-red-400 fill="currentColor" viewBox="0 0 8 8"
+                  circle cx="4" cy="4" r="3"
+                | Failed
+            span.text-sm.text-gray-500 = number_to_human_size(@document.file_size_bytes)
+            span.text-sm.text-gray-500
+              | Uploaded #{time_ago_in_words(@document.created_at)} ago
+        .flex.space-x-3
+          - if @document.failed?
+            = button_to "Reindex", reindex_workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :post, class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+          = button_to "Delete", workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :delete, form: { data: { turbo_confirm: "Are you sure you want to delete this document?" } }, class: "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+
+    .grid.grid-cols-1.md:grid-cols-3.gap-6.mb-8
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Total Chunks
+        p.text-2xl.font-bold.text-gray-900.mt-2 = @document.chatbot_document_chunks.count
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Content Size
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_to_human_size(@document.content_text.bytesize)
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Characters
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@document.content_text.length)
+
+    .bg-white.rounded-lg.shadow.mb-6
+      .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
+        h3.text-lg.font-medium.text-gray-900 Content Preview
+        button.text-sm.text-indigo-600.hover:text-indigo-800 onclick="toggleFullContent()"
+          | Show Full Content
+      .p-6
+        #content-preview
+          .text-sm.text-gray-700.bg-gray-50.p-4.rounded-lg.overflow-auto.max-h-96.font-mono style="white-space: pre-wrap;" = @document.content_text.truncate(2000)
+        #content-full.hidden
+          .text-sm.text-gray-700.bg-gray-50.p-4.rounded-lg.overflow-auto.font-mono style="white-space: pre-wrap;" = @document.content_text
+
+    - if @chunks.any?
+      .bg-white.rounded-lg.shadow
+        .px-6.py-4.border-b.border-gray-200
+          h3.text-lg.font-medium.text-gray-900 Document Chunks
+          p.mt-1.text-sm.text-gray-500
+            | Showing first #{@chunks.count} chunks used for RAG retrieval
+        .divide-y.divide-gray-200
+          - @chunks.each do |chunk|
+            .px-6.py-4
+              .flex.justify-between.items-start.mb-2
+                span.text-xs.font-medium.text-gray-500
+                  | Chunk ##{chunk.position}
+                .flex.items-center.space-x-2
+                  - if chunk.embedding.present?
+                    span.inline-flex.items-center.px-2.py-0.5.rounded.text-xs.font-medium.bg-green-100.text-green-800
+                      svg.-ml-0.5.mr-1.h-2.w-2.text-green-400 fill="currentColor" viewBox="0 0 8 8"
+                        circle cx="4" cy="4" r="3"
+                      | Embedded
+                  - else
+                    span.inline-flex.items-center.px-2.py-0.5.rounded.text-xs.font-medium.bg-gray-100.text-gray-800
+                      | No embedding
+                  - if chunk.token_count
+                    span.text-xs.text-gray-500
+                      | #{chunk.token_count} tokens
+              .text-sm.text-gray-700.bg-gray-50.p-3.rounded
+                pre.whitespace-pre-wrap.font-mono.text-xs = chunk.content.truncate(500)
+        - if @document.chatbot_document_chunks.count > @chunks.count
+          .px-6.py-3.bg-gray-50.text-sm.text-gray-500.text-center
+            | #{@document.chatbot_document_chunks.count - @chunks.count} more chunks not shown
+    - elsif @document.pending?
+      .bg-yellow-50.border.border-yellow-200.rounded-lg.p-6.text-center
+        .animate-spin.mx-auto.h-8.w-8.text-yellow-600.mb-4
+          svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        h3.text-lg.font-medium.text-yellow-800 Document is being processed
+        p.mt-2.text-sm.text-yellow-700
+          | The document is currently being indexed. Chunks will appear here once processing is complete.
+    - elsif @document.failed?
+      .bg-red-50.border.border-red-200.rounded-lg.p-6.text-center
+        svg.mx-auto.h-12.w-12.text-red-400 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+        h3.mt-2.text-lg.font-medium.text-red-800 Processing failed
+        p.mt-2.text-sm.text-red-700 = @document.metadata&.dig("error") || "An error occurred while processing this document."
+        .mt-4
+          = button_to "Try Reindexing", reindex_workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :post, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
+
+javascript:
+  function toggleFullContent() {
+    const preview = document.getElementById('content-preview');
+    const full = document.getElementById('content-full');
+    const button = event.target;
+
+    if (full.classList.contains('hidden')) {
+      preview.classList.add('hidden');
+      full.classList.remove('hidden');
+      button.textContent = 'Show Preview';
+    } else {
+      preview.classList.remove('hidden');
+      full.classList.add('hidden');
+      button.textContent = 'Show Full Content';
+    }
+  }

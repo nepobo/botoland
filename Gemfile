@@ -10,13 +10,23 @@ gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
+gem "turbo-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "bcrypt", "~> 3.1"
 gem "devise"
+gem "kaminari"
 gem "neighbor"
 gem "pgvector"
 gem "pundit"
 gem "tailwindcss-rails"
+
+# Template engine
+gem "slim-rails"
+
+# Document text extraction
+gem "docx" # DOCX text extraction
+gem "nokogiri" # HTML parsing
+gem "pdf-reader" # PDF text extraction
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

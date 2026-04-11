@@ -1,0 +1,97 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.justify-between.items-center
+        div
+          h1.text-3xl.font-bold.text-gray-900 = @workspace.name
+          p.mt-2.text-gray-600
+            | Workspace · #{@workspace.slug}
+        .flex.space-x-3
+          = link_to "Edit Workspace", edit_workspace_path(@workspace), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          = link_to "New Bot", new_workspace_chatbot_path(@workspace), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+    .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Total Bots
+        p.text-3xl.font-bold.text-gray-900.mt-2 = @chatbots.count
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Total Tokens
+        p.text-3xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:total_tokens])
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Members
+        p.text-3xl.font-bold.text-gray-900.mt-2 = @members.count
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Active Bots
+        p.text-3xl.font-bold.text-gray-900.mt-2 = @chatbots.where(status: [:test, :published]).count
+
+    .bg-white.rounded-lg.shadow
+      .px-6.py-4.border-b.border-gray-200
+        h2.text-xl.font-semibold.text-gray-900 Chatbots
+
+      - if @chatbots.any?
+        .divide-y.divide-gray-200
+          - @chatbots.each do |chatbot|
+            .px-6.py-4.hover:bg-gray-50
+              .flex.items-center.justify-between
+                .flex-1
+                  = link_to workspace_chatbot_path(@workspace, chatbot), class: "block" do
+                    h3.text-lg.font-medium.text-gray-900.hover:text-indigo-600 = chatbot.name
+                    p.text-sm.text-gray-600.mt-1 = chatbot.description
+                    .flex.items-center.mt-2.space-x-3
+                      - if chatbot.published?
+                        - status_class = 'bg-green-100 text-green-800'
+                      - elsif chatbot.archived?
+                        - status_class = 'bg-gray-100 text-gray-800'
+                      - else
+                        - status_class = 'bg-yellow-100 text-yellow-800'
+                      span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}"
+                        = chatbot.status.titleize
+                        - if chatbot.archived?
+                          |  (Disabled)
+                      span.text-xs.text-gray-500
+                        = chatbot.ai_provider&.titleize
+                        |  · #{chatbot.ai_model}
+                      span.text-xs.text-gray-500 = chatbot.logging_mode&.titleize
+                .ml-4
+                  = link_to "View", workspace_chatbot_path(@workspace, chatbot), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+      - else
+        .px-6.py-12.text-center
+          p.text-gray-600.mb-4 No chatbots yet
+          = link_to "Create your first bot", new_workspace_chatbot_path(@workspace), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+    .mt-8.bg-white.rounded-lg.shadow
+      .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
+        h2.text-xl.font-semibold.text-gray-900
+          | Members (#{@members.count})
+        = link_to "Manage Team", workspace_members_path(@workspace), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+      .px-6.py-4
+        - @members.first(5).each do |membership|
+          .flex.items-center.justify-between.py-3
+            div
+              p.text-gray-900 = membership.user.display_name
+              p.text-sm.text-gray-600 = membership.user.email
+            span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{membership.owner? ? 'bg-blue-100 text-blue-800' : membership.workspace_admin? ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'}"
+              = membership.role.titleize.gsub("_", " ")
+        - if @members.count > 5
+          .pt-3.border-t.border-gray-200
+            = link_to "View all members →", workspace_members_path(@workspace), class: "text-sm text-indigo-600 hover:text-indigo-700"
+
+    .mt-8.bg-white.rounded-lg.shadow
+      .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
+        h2.text-xl.font-semibold.text-gray-900
+          | #{t("knowledge_bases.title")} (#{@knowledge_bases.count})
+        = link_to t("knowledge_bases.manage_short"), workspace_knowledge_bases_path(@workspace), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+      .px-6.py-4
+        - if @knowledge_bases.any?
+          - @knowledge_bases.first(5).each do |knowledge_base|
+            .flex.items-center.justify-between.py-3
+              div
+                p.text-gray-900 = knowledge_base.name
+                p.text-sm.text-gray-600
+                  | #{knowledge_base.chatbot_documents.count} #{t("knowledge_bases.documents_suffix")}
+              = link_to t("common.view"), workspace_knowledge_base_path(@workspace, knowledge_base), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+          - if @knowledge_bases.count > 5
+            .pt-3.border-t.border-gray-200
+              = link_to t("knowledge_bases.view_all"), workspace_knowledge_bases_path(@workspace), class: "text-sm text-indigo-600 hover:text-indigo-700"
+        - else
+          p.text-sm.text-gray-500 = t("knowledge_bases.empty_text")

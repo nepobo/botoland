@@ -1,0 +1,85 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8
+      .flex.justify-between.items-center
+        div
+          .flex.items-center.space-x-3.mb-2
+            = link_to workspace_path(@workspace), class: "text-gray-600 hover:text-gray-900" do
+              | ← Back to #{@workspace.name}
+          h1.text-3xl.font-bold.text-gray-900 = @chatbot.name
+          p.mt-2.text-gray-600 = @chatbot.description
+          .flex.items-center.mt-3.space-x-3
+            - if @chatbot.published?
+              - status_class = 'bg-green-100 text-green-800'
+            - elsif @chatbot.archived?
+              - status_class = 'bg-gray-100 text-gray-800'
+            - else
+              - status_class = 'bg-yellow-100 text-yellow-800'
+            span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_class}"
+              = @chatbot.status.titleize
+              - if @chatbot.archived?
+                |  (Disabled)
+            span.text-sm.text-gray-500
+              = @chatbot.ai_provider&.titleize
+              |  · #{@chatbot.ai_model}
+        .flex.space-x-3
+          = link_to "Test Chat", workspace_chatbot_test_chat_path(@workspace, @chatbot), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          = link_to "Edit", edit_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          - if @chatbot.test?
+            = button_to "Publish", publish_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+          - elsif @chatbot.published?
+            = button_to "Unpublish", unpublish_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+
+    .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Total Tokens
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:total_tokens])
+        p.text-xs.text-gray-500.mt-1
+          | #{number_with_delimiter(@stats[:total][:request_count])} requests
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Input Tokens
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:input_tokens])
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Output Tokens
+        p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:output_tokens])
+      .bg-white.rounded-lg.shadow.p-6
+        p.text-gray-600.text-sm Documents
+        p.text-2xl.font-bold.text-gray-900.mt-2 = @rag_stats[:total_documents]
+        p.text-xs.text-gray-500.mt-1
+          | #{@rag_stats[:indexed_chunks]} / #{@rag_stats[:total_chunks]} chunks indexed
+
+    .mb-6
+      .border-b.border-gray-200
+        nav.-mb-px.flex.space-x-8
+          a.border-indigo-500.text-indigo-600.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#overview"
+            | Overview
+          - if @knowledge_base
+            = link_to workspace_knowledge_base_path(@workspace, @knowledge_base), class: "border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" do
+              | Knowledge Base
+          - else
+            = link_to workspace_knowledge_bases_path(@workspace), class: "border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" do
+              | Knowledge Bases
+          a.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#channels"
+            | Channels (#{@channels.count})
+          a.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#versions"
+            | Versions (#{@versions.count})
+
+    .bg-white.rounded-lg.shadow.p-6.mb-6
+      h3.text-lg.font-medium.text-gray-900.mb-4 Configuration
+      dl.grid.grid-cols-1.gap-4.sm:grid-cols-2
+        div
+          dt.text-sm.font-medium.text-gray-600 AI Provider
+          dd.mt-1.text-sm.text-gray-900 = @chatbot.ai_provider&.titleize || "Not configured"
+        div
+          dt.text-sm.font-medium.text-gray-600 Model
+          dd.mt-1.text-sm.text-gray-900 = @chatbot.ai_model || "Not configured"
+        div
+          dt.text-sm.font-medium.text-gray-600 Logging Mode
+          dd.mt-1.text-sm.text-gray-900 = @chatbot.logging_mode&.titleize
+        div
+          dt.text-sm.font-medium.text-gray-600 Active Version
+          dd.mt-1.text-sm.text-gray-900
+            | Version #{@chatbot.active_version&.version_number || 'N/A'}
+        div
+          dt.text-sm.font-medium.text-gray-600 Knowledge Base
+          dd.mt-1.text-sm.text-gray-900 = @knowledge_base&.name || "Not selected"

@@ -4,10 +4,14 @@ class Workspace < ApplicationRecord
   has_many :workspace_memberships, dependent: :destroy
   has_many :members, through: :workspace_memberships, source: :user
   has_many :chatbots, dependent: :destroy
+  has_many :knowledge_bases, dependent: :destroy
   has_many :audit_logs, dependent: :destroy
 
   validates :name, :slug, presence: true
   validates :slug, uniqueness: true
+
+  scope :active, -> { where(active: true) }
+  scope :inactive, -> { where(active: false) }
 
   after_create :ensure_owner_membership!
 

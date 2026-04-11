@@ -4,7 +4,7 @@ class WorkspacePolicy < ApplicationPolicy
   end
 
   def show?
-    user.platform_admin? || membership.present?
+    user.platform_admin? || is_owner? || membership.present?
   end
 
   def create?
@@ -12,11 +12,11 @@ class WorkspacePolicy < ApplicationPolicy
   end
 
   def update?
-    user.platform_admin? || membership&.owner? || membership&.admin?
+    user.platform_admin? || is_owner? || membership&.workspace_admin?
   end
 
   def destroy?
-    user.platform_admin? || membership&.owner?
+    user.platform_admin? || is_owner?
   end
 
   class Scope < Scope
@@ -29,6 +29,10 @@ class WorkspacePolicy < ApplicationPolicy
   end
 
   private
+
+  def is_owner?
+    record.owner_id == user&.id
+  end
 
   def membership
     @membership ||= user&.membership_for(record)

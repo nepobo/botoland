@@ -1,5 +1,6 @@
 class User < ApplicationRecord
-  has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner, dependent: :restrict_with_exception
+  has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner,
+                              dependent: :restrict_with_exception
   has_many :workspace_memberships, dependent: :destroy
   has_many :workspaces, through: :workspace_memberships
   has_many :chatbot_versions, dependent: :restrict_with_exception
@@ -11,7 +12,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   def display_name
-    [ first_name, last_name ].compact_blank.join(" ").presence || email
+    [first_name, last_name].compact_blank.join(" ").presence || email
   end
 
   def membership_for(workspace)

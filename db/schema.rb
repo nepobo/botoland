@@ -10,10 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_11_133000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
+
+  create_table "ai_agent_connections", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.boolean "blocked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.string "default_model"
+    t.text "last_test_error"
+    t.integer "last_test_status", default: 0, null: false
+    t.datetime "last_tested_at"
+    t.string "name", null: false
+    t.string "provider_key", null: false
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider_key"], name: "index_ai_agent_connections_on_provider_key", unique: true
+  end
 
   create_table "audit_logs", force: :cascade do |t|
     t.string "action", null: false
@@ -53,22 +68,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
     t.integer "embedding_dimension"
     t.string "embedding_model"
     t.integer "position", null: false
+    t.integer "token_count"
     t.datetime "updated_at", null: false
     t.index ["chatbot_document_id", "position"], name: "idx_document_chunks_on_document_and_position", unique: true
     t.index ["chatbot_document_id"], name: "index_chatbot_document_chunks_on_chatbot_document_id"
   end
 
   create_table "chatbot_documents", force: :cascade do |t|
-    t.bigint "chatbot_id", null: false
+    t.bigint "chatbot_id"
     t.string "content_checksum"
     t.text "content_text", null: false
     t.datetime "created_at", null: false
     t.integer "extraction_status", default: 0, null: false
     t.integer "file_size_bytes", null: false
     t.string "filename", null: false
+    t.bigint "knowledge_base_id", null: false
+    t.jsonb "metadata"
     t.datetime "updated_at", null: false
-    t.index ["chatbot_id", "content_checksum"], name: "idx_chatbot_documents_on_bot_and_checksum", unique: true, where: "(content_checksum IS NOT NULL)"
     t.index ["chatbot_id"], name: "index_chatbot_documents_on_chatbot_id"
+    t.index ["knowledge_base_id", "content_checksum"], name: "idx_chatbot_documents_on_kb_and_checksum", unique: true, where: "(content_checksum IS NOT NULL)"
+    t.index ["knowledge_base_id"], name: "index_chatbot_documents_on_knowledge_base_id"
     t.check_constraint "file_size_bytes <= 5242880", name: "chatbot_documents_max_file_size"
     t.check_constraint "octet_length(content_text) <= 5242880", name: "chatbot_documents_max_content_size"
   end
@@ -97,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
     t.string "ai_provider"
     t.datetime "created_at", null: false
     t.text "description"
+    t.bigint "knowledge_base_id"
     t.integer "logging_mode", default: 0, null: false
     t.string "name", null: false
     t.bigint "published_version_id"
@@ -105,6 +125,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
     t.datetime "updated_at", null: false
     t.bigint "workspace_id", null: false
     t.index ["active_version_id"], name: "index_chatbots_on_active_version_id"
+    t.index ["knowledge_base_id"], name: "index_chatbots_on_knowledge_base_id"
     t.index ["published_version_id"], name: "index_chatbots_on_published_version_id"
     t.index ["workspace_id", "slug"], name: "index_chatbots_on_workspace_id_and_slug", unique: true
     t.index ["workspace_id"], name: "index_chatbots_on_workspace_id"
@@ -132,6 +153,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
     t.integer "version_number", null: false
     t.index ["chatbot_id", "version_number"], name: "idx_kb_revisions_on_chatbot_version", unique: true
     t.index ["chatbot_id"], name: "index_knowledge_base_revisions_on_chatbot_id"
+  end
+
+  create_table "knowledge_bases", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "workspace_id", null: false
+    t.index ["workspace_id", "slug"], name: "index_knowledge_bases_on_workspace_id_and_slug", unique: true
+    t.index ["workspace_id"], name: "index_knowledge_bases_on_workspace_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -196,6 +228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
   end
 
   create_table "workspaces", force: :cascade do |t|
+    t.boolean "active"
     t.datetime "created_at", null: false
     t.string "name", null: false
     t.bigint "owner_id", null: false
@@ -210,15 +243,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_10_092110) do
   add_foreign_key "chatbot_channels", "chatbots"
   add_foreign_key "chatbot_document_chunks", "chatbot_documents"
   add_foreign_key "chatbot_documents", "chatbots"
+  add_foreign_key "chatbot_documents", "knowledge_bases"
   add_foreign_key "chatbot_versions", "chatbots"
   add_foreign_key "chatbot_versions", "knowledge_base_revisions"
   add_foreign_key "chatbot_versions", "users"
   add_foreign_key "chatbots", "chatbot_versions", column: "active_version_id"
   add_foreign_key "chatbots", "chatbot_versions", column: "published_version_id"
+  add_foreign_key "chatbots", "knowledge_bases"
   add_foreign_key "chatbots", "workspaces"
   add_foreign_key "conversations", "chatbot_channels"
   add_foreign_key "conversations", "chatbots"
   add_foreign_key "knowledge_base_revisions", "chatbots"
+  add_foreign_key "knowledge_bases", "workspaces"
   add_foreign_key "messages", "conversations"
   add_foreign_key "usage_events", "chatbots"
   add_foreign_key "usage_events", "conversations"

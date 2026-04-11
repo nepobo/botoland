@@ -1,0 +1,37 @@
+---
+EnableDefaultLinters: true
+linters:
+  Rubocop:
+    enabled: false
+    rubocop_config:
+      inherit_from:
+        - .rubocop.yml
+  
+  # Enforce proper indentation
+  ErbSafety:
+    enabled: true
+  
+  # Enforce no trailing whitespace
+  TrailingWhitespace:
+    enabled: true
+  
+  # Enforce closing slash on void elements
+  ClosingErbTagIndent:
+    enabled: true
+  
+  # Check for deprecated HTML elements
+  DeprecatedClasses:
+    enabled: false
+  
+  # Enforce proper HTML structure
+  SelfClosingTag:
+    enabled: true
+  
+  # Check for hardcoded strings that should be i18n
+  HardCodedString:
+    enabled: false
+
+exclude:
+  - 'node_modules/**'
+  - 'vendor/**'
+  - 'tmp/**'

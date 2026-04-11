@@ -1,0 +1,44 @@
+doctype html
+html
+  head
+    title = content_for(:title) || "Botoland"
+    meta name="viewport" content="width=device-width,initial-scale=1"
+    meta name="apple-mobile-web-app-capable" content="yes"
+    meta name="application-name" content="Botoland"
+    meta name="mobile-web-app-capable" content="yes"
+    = csrf_meta_tags
+    = csp_meta_tag
+
+    = yield :head
+
+    / Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!)
+    / = tag.link rel: "manifest", href: pwa_manifest_path(format: :json)
+
+    link rel="icon" href="/icon.png" type="image/png"
+    link rel="icon" href="/icon.svg" type="image/svg+xml"
+    link rel="apple-touch-icon" href="/icon.png"
+
+    = stylesheet_link_tag :app
+    = javascript_importmap_tags
+  body.min-h-screen.bg-gray-50.text-gray-900
+    header.border-b.border-gray-200.bg-white.shadow-sm
+      .mx-auto.flex.max-w-6xl.items-center.justify-between.px-6.py-4
+        div
+          h1.text-lg.font-semibold.tracking-tight.text-gray-900 Botoland
+          p.text-sm.text-gray-600 Workspace-first AI bot platform
+        .flex.items-center.gap-3.text-sm
+          - if user_signed_in?
+            span.text-gray-700 = current_user.display_name
+            - if current_user.platform_admin?
+              = link_to "Admin", admin_root_path, class: "rounded-md border border-gray-300 px-3 py-2 hover:bg-gray-50"
+            = button_to "Sign out", destroy_user_session_path, method: :delete, class: "rounded-md bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700"
+          - else
+            = link_to "Sign in", new_user_session_path, class: "rounded-md border border-gray-300 px-3 py-2 hover:bg-gray-50"
+            = link_to "Create account", new_user_registration_path, class: "rounded-md bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700"
+
+    main.mx-auto.max-w-6xl.px-6.py-8
+      - if notice.present?
+        .mb-4.rounded-lg.border.border-emerald-200.bg-emerald-50.px-4.py-3.text-sm.text-emerald-800 = notice
+      - if alert.present?
+        .mb-4.rounded-lg.border.border-rose-200.bg-rose-50.px-4.py-3.text-sm.text-rose-800 = alert
+      = yield

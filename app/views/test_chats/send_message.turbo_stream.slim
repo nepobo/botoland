@@ -1,0 +1,5 @@
+= turbo_stream.remove "chat-empty-state"
+= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @user_message, chatbot: @chatbot }
+= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @assistant_message, chatbot: @chatbot }
+= turbo_stream.update "chat-errors", ""
+= turbo_stream.replace "chat-form-container", partial: "test_chats/form", locals: { workspace: @workspace, chatbot: @chatbot }
