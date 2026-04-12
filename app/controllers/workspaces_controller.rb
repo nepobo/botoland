@@ -11,6 +11,7 @@ class WorkspacesController < ApplicationController
     @chatbots = @workspace.chatbots.order(created_at: :desc)
     @knowledge_bases = @workspace.knowledge_bases.includes(:chatbots, :chatbot_documents).order(created_at: :desc)
     @members = @workspace.workspace_memberships.includes(:user)
+    @channels = ChatbotChannel.joins(:chatbot).where(chatbots: { workspace_id: @workspace.id }).includes(:chatbot).order(created_at: :desc)
     @stats = Statistics::TokenUsageAggregator.for_workspace(@workspace)
   end
 

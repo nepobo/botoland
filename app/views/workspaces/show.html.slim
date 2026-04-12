@@ -95,3 +95,50 @@
               = link_to t("knowledge_bases.view_all"), workspace_knowledge_bases_path(@workspace), class: "text-sm text-indigo-600 hover:text-indigo-700"
         - else
           p.text-sm.text-gray-500 = t("knowledge_bases.empty_text")
+
+    .mt-8.bg-white.rounded-lg.shadow
+      .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
+        h2.text-xl.font-semibold.text-gray-900
+          | #{t("channels.title")} (#{@channels.count})
+        = link_to t("channels.manage_short"), channels_workspace_path(@workspace), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+      .px-6.py-4
+        - if @channels.any?
+          - @channels.first(5).each do |channel|
+            .flex.items-center.justify-between.py-3.border-b.border-gray-100.last_border-0
+              div
+                .flex.items-center.space-x-3
+                  .flex-shrink-0
+                    - case channel.provider
+                    - when 'telegram'
+                      span.text-2xl 📱
+                    - when 'vk'
+                      span.text-2xl 🔵
+                    - when 'maxim'
+                      span.text-2xl 💬
+                  div
+                    p.text-gray-900.font-medium
+                      = t("channels.providers.#{channel.provider}")
+                      span.mx-2.text-gray-400 →
+                      = channel.chatbot.name
+                    p.text-sm.text-gray-600
+                      - if channel.external_identifier.present?
+                        = channel.external_identifier
+                      - else
+                        = t("channels.statuses.#{channel.status}")
+              .flex.items-center.space-x-3
+                - status_class = case channel.status
+                - when 'active'
+                  - 'bg-green-100 text-green-800'
+                - when 'draft'
+                  - 'bg-gray-100 text-gray-800'
+                - when 'blocked'
+                  - 'bg-red-100 text-red-800'
+                span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}"
+                  = t("channels.statuses.#{channel.status}")
+                = link_to t("common.view"), workspace_chatbot_channel_path(@workspace, channel.chatbot, channel), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+          - if @channels.count > 5
+            .pt-3.border-t.border-gray-200
+              p.text-sm.text-gray-500.text-center
+                | #{t("channels.showing_recent", count: 5)}
+        - else
+          p.text-sm.text-gray-500 = t("channels.no_channels_workspace")

@@ -231,6 +231,62 @@ unless Rails.env.production?
     bob_bot.update!(active_version: version)
     Rails.logger.debug "✅ Created Bob's bot version"
   end
+
+  # Demo channels for testing
+  # Telegram channel (draft status with polling mode for development)
+  telegram_channel = ChatbotChannel.find_or_initialize_by(
+    chatbot: chatbot,
+    provider: :telegram
+  ) do |channel|
+    channel.name = "Development Telegram Bot"
+    channel.status = :draft
+    channel.connection_mode = :polling  # Use polling for development
+    channel.settings = {
+      'bot_token' => 'DEMO_TELEGRAM_TOKEN_REPLACE_ME'
+    }
+  end
+  
+  if telegram_channel.new_record?
+    telegram_channel.save!
+    Rails.logger.debug "✅ Created Telegram test channel (draft, polling mode)"
+  end
+
+  # VK channel (active status)
+  vk_channel = ChatbotChannel.find_or_initialize_by(
+    chatbot: alice_bot,
+    provider: :vk
+  ) do |channel|
+    channel.name = "VK Community Bot"
+    channel.status = :active
+    channel.external_identifier = "group_12345"
+    channel.settings = {
+      'access_token' => 'DEMO_VK_TOKEN_REPLACE_ME',
+      'secret_key' => 'demo_secret_key',
+      'confirmation_code' => 'demo_code'
+    }
+  end
+
+  if vk_channel.new_record?
+    vk_channel.save!
+    Rails.logger.debug "✅ Created VK test channel (active)"
+  end
+
+  # Max Messenger channel (blocked status)
+  max_channel = ChatbotChannel.find_or_initialize_by(
+    chatbot: bob_bot,
+    provider: :maxim
+  ) do |channel|
+    channel.name = "Max Messenger Support"
+    channel.status = :blocked
+    channel.settings = {
+      'api_key' => 'DEMO_MAX_API_KEY_REPLACE_ME'
+    }
+  end
+
+  if max_channel.new_record?
+    max_channel.save!
+    Rails.logger.debug "✅ Created Max Messenger test channel (blocked)"
+  end
 end
 
 Rails.logger.debug "🎉 Seeding complete!"

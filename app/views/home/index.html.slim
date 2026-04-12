@@ -1,17 +1,19 @@
-section.grid.gap-8.lg:grid-cols-[1.2fr_0.8fr].lg:items-center
+section.grid.gap-8.lg_grid-cols-2.lg_items-center
   .space-y-6
-    p.text-sm.font-medium.uppercase.tracking-[0.3em].text-indigo-600 Phase 1-2 foundation
-    h2.max-w-3xl.text-4xl.font-semibold.tracking-tight.text-gray-900 Build and govern multiple AI bots inside one workspace.
-    p.max-w-2xl.text-lg.text-gray-700 Authentication, workspaces, roles, versioned bot configuration, PostgreSQL-backed RAG documents, and admin oversight are ready for the next implementation phases.
+    p.text-sm.font-medium.uppercase.tracking-wide.text-indigo-600 Phase 1-5 completed
+    h2.max-w-3xl.text-4xl.font-semibold.tracking-tight.text-gray-900
+      | Build and deploy AI bots to Telegram, VK, and Max Messenger
+    p.max-w-2xl.text-lg.text-gray-700
+      | Complete platform with workspaces, versioned bots, RAG knowledge bases, multiple AI providers, messenger integrations, usage statistics, and admin oversight
     .flex.gap-3
-      = link_to "Create account", new_user_registration_path, class: "rounded-md bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700"
-      = link_to "Sign in", new_user_session_path, class: "rounded-md border border-gray-300 px-4 py-3 font-medium text-gray-700 hover:bg-gray-50"
+      = link_to "Create account", new_user_registration_path, class: "rounded-md bg-indigo-600 px-4 py-3 font-medium text-white hover_bg-indigo-700"
+      = link_to "Sign in", new_user_session_path, class: "rounded-md border border-gray-300 px-4 py-3 font-medium text-gray-700 hover_bg-gray-50"
 
   .rounded-2xl.border.border-gray-200.bg-white.shadow-lg.p-6
     .space-y-4
       .rounded-xl.border.border-gray-200.bg-gray-50.p-4
-        p.text-sm.text-gray-600 Workspace model
-        p.mt-2.text-xl.font-semibold.text-gray-900 Multiple bots, isolated usage statistics, shared governance
+        p.text-sm.text-gray-600 Messenger integrations
+        p.mt-2.text-xl.font-semibold.text-gray-900 Telegram, VK, Max with channel management
       .rounded-xl.border.border-gray-200.bg-gray-50.p-4
-        p.text-sm.text-gray-600 Bot versioning
-        p.mt-2.text-xl.font-semibold.text-gray-900 Draft, test, published, rollback-ready snapshots
+        p.text-sm.text-gray-600 Bot versioning and RAG
+        p.mt-2.text-xl.font-semibold.text-gray-900 Draft, test, published states with knowledge base and rollback

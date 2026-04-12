@@ -1,0 +1,85 @@
+.min-h-screen.bg-gray-50
+  .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
+    .mb-8.flex.justify-between.items-center
+      div
+        h1.text-3xl.font-bold.text-gray-900 = t("channels.manage_title")
+        p.mt-2.text-gray-600
+          = @workspace.name
+          |  · #{t("channels.all_channels_subtitle")}
+      = link_to t("common.back"), workspace_path(@workspace), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+
+    .bg-white.rounded-lg.shadow.mb-6
+      .px-6.py-4.border-b.border-gray-200
+        h2.text-xl.font-semibold.text-gray-900
+          = t("channels.title")
+          span.ml-2.text-gray-500
+            | (#{@channels.count})
+
+      - if @channels.any?
+        .divide-y.divide-gray-200
+          - @channels.each do |channel|
+            .px-6.py-4.hover:bg-gray-50
+              .flex.items-center.justify-between
+                .flex-1
+                  .flex.items-center.space-x-4
+                    .flex-shrink-0
+                      - case channel.provider
+                      - when 'telegram'
+                        span.text-3xl 📱
+                      - when 'vk'
+                        span.text-3xl 🔵
+                      - when 'maxim'
+                        span.text-3xl 💬
+                    div
+                      .flex.items-center.space-x-3
+                        h3.text-lg.font-medium.text-gray-900
+                          - if channel.name.present?
+                            = channel.name
+                          - else
+                            = t("channels.providers.#{channel.provider}")
+                        - status_class = case channel.status
+                        - when 'active'
+                          - 'bg-green-100 text-green-800'
+                        - when 'draft'
+                          - 'bg-gray-100 text-gray-800'
+                        - when 'blocked'
+                          - 'bg-red-100 text-red-800'
+                        span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}"
+                          = t("channels.statuses.#{channel.status}")
+                      p.text-sm.text-gray-600.mt-1
+                        - if channel.name.present?
+                          = t("channels.providers.#{channel.provider}")
+                          |  · 
+                        = link_to channel.chatbot.name, workspace_chatbot_path(@workspace, channel.chatbot), class: "text-indigo-600 hover:text-indigo-700"
+                      - if channel.external_identifier.present?
+                        p.text-xs.text-gray-500.mt-1
+                          | ID: #{channel.external_identifier}
+                      - if channel.last_inbound_at.present?
+                        p.text-xs.text-gray-500.mt-1
+                          = t("channels.last_inbound")
+                          | : #{time_ago_in_words(channel.last_inbound_at)} #{t("channels.ago")}
+                .ml-4.flex.items-center.space-x-3
+                  = link_to t("common.view"), workspace_chatbot_channel_path(@workspace, channel.chatbot, channel), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+                  = link_to t("common.edit"), edit_workspace_chatbot_channel_path(@workspace, channel.chatbot, channel), class: "text-gray-600 hover:text-gray-700 text-sm"
+      - else
+        .px-6.py-12.text-center
+          p.text-gray-600.mb-4 = t("channels.no_channels_workspace")
+          p.text-sm.text-gray-500 = t("channels.create_channel_hint")
+
+    - if @chatbots.any?
+      .bg-white.rounded-lg.shadow
+        .px-6.py-4.border-b.border-gray-200
+          h2.text-xl.font-semibold.text-gray-900 = t("channels.add_new_channel")
+        .px-6.py-4
+          p.text-sm.text-gray-600.mb-4 = t("channels.select_bot_to_add_channel")
+          .grid.grid-cols-1.md:grid-cols-2.lg:grid-cols-3.gap-4
+            - @chatbots.each do |chatbot|
+              = link_to new_workspace_chatbot_channel_path(@workspace, chatbot), class: "block p-4 border border-gray-300 rounded-lg hover:border-indigo-500 hover:bg-gray-50" do
+                .flex.items-center.justify-between
+                  div
+                    p.font-medium.text-gray-900 = chatbot.name
+                    p.text-xs.text-gray-500.mt-1
+                      = chatbot.chatbot_channels.count
+                      |  #{t("channels.channels_count")}
+                  .text-indigo-600
+                    | +

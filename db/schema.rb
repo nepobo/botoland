@@ -47,14 +47,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_11_133000) do
 
   create_table "chatbot_channels", force: :cascade do |t|
     t.bigint "chatbot_id", null: false
+    t.integer "connection_mode", default: 0, null: false, comment: "Connection mode: 0=webhook (production), 1=polling (development)"
     t.datetime "created_at", null: false
     t.string "external_identifier"
+    t.datetime "last_delivery_at"
     t.string "last_delivery_status"
     t.datetime "last_inbound_at"
     t.text "last_outbound_error"
+    t.datetime "last_poll_at", comment: "Last time polling was performed (for polling mode)"
+    t.string "name"
     t.integer "provider", null: false
     t.jsonb "settings", default: {}, null: false
-    t.integer "status", default: 0, null: false
+    t.integer "status", default: 0, null: false, comment: "Channel status: 0=draft, 1=active, 2=blocked"
     t.datetime "updated_at", null: false
     t.index ["chatbot_id", "provider"], name: "index_chatbot_channels_on_chatbot_id_and_provider", unique: true
     t.index ["chatbot_id"], name: "index_chatbot_channels_on_chatbot_id"
@@ -251,7 +255,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_11_133000) do
   add_foreign_key "chatbots", "chatbot_versions", column: "published_version_id"
   add_foreign_key "chatbots", "knowledge_bases"
   add_foreign_key "chatbots", "workspaces"
-  add_foreign_key "conversations", "chatbot_channels"
   add_foreign_key "conversations", "chatbots"
   add_foreign_key "knowledge_base_revisions", "chatbots"
   add_foreign_key "knowledge_bases", "workspaces"

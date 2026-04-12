@@ -5,6 +5,10 @@ Rails.application.routes.draw do
 
     # Workspaces and chatbots
     resources :workspaces do
+      member do
+        get 'channels', to: 'chatbot_channels#workspace_index', as: 'channels'
+      end
+
       resources :knowledge_bases do
         resources :documents, controller: "knowledge_base_documents", except: %i[index edit update] do
           member do
@@ -27,7 +31,14 @@ Rails.application.routes.draw do
         end
 
         # Channels
-        resources :channels, controller: "chatbot_channels"
+        resources :channels, controller: "chatbot_channels" do
+          member do
+            post :test_connection
+            post :activate
+            post :block
+            post :send_message
+          end
+        end
 
         # Statistics
         get :statistics, to: "chatbot_statistics#show"
@@ -63,11 +74,11 @@ Rails.application.routes.draw do
     root "home#index"
   end
 
-  # Webhook endpoints
+  # Webhook endpoints (public, no authentication)
   namespace :webhooks do
-    post "telegram/:chatbot_id", to: "telegram#create"
-    post "vk/:chatbot_id", to: "vk#create"
-    post "max/:chatbot_id", to: "max#create"
+    post "telegram/:id", to: "telegram#create"
+    post "vk/:id", to: "vk#create"
+    post "max/:id", to: "max#create"
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

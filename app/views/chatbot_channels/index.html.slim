@@ -1,0 +1,74 @@
+.max-w-7xl.mx-auto.px-4.sm_px-6.lg_px-8.py-8
+  .mb-8
+    .flex.items-center.justify-between
+      div
+        h1.text-3xl.font-bold.text-white = t('channels.title')
+        p.mt-2.text-gray-400
+          = link_to @workspace.name, @workspace, class: "hover:text-white"
+          |  / 
+          = link_to @chatbot.name, [@workspace, @chatbot], class: "hover:text-white"
+      = link_to new_workspace_chatbot_channel_path(@workspace, @chatbot), class: "px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
+        = t('channels.add')
+
+  - if @channels.any?
+    .grid.gap-6.md_grid-cols-2.lg_grid-cols-3
+      - @channels.each do |channel|
+        .bg-gray-800.rounded-lg.p-6.border.border-gray-700
+          .flex.items-center.justify-between.mb-4
+            .flex.items-center.space-x-3
+              .w-10.h-10.bg-gray-700.rounded-lg.flex.items-center.justify-center
+                - case channel.provider
+                - when 'telegram'
+                  span.text-2xl 📱
+                - when 'vk'
+                  span.text-2xl 🔵
+                - when 'maxim'
+                  span.text-2xl 💬
+              div
+                h3.font-semibold.text-white
+                  - if channel.name.present?
+                    = channel.name
+                  - else
+                    = t("channels.providers.#{channel.provider}")
+                p.text-xs.text-gray-400
+                  - if channel.name.present?
+                    = t("channels.providers.#{channel.provider}")
+                    - if channel.external_identifier.present?
+                      |  · #{channel.external_identifier}
+                  - elsif channel.external_identifier.present?
+                    = channel.external_identifier
+            - status_class = case channel.status
+            - when 'active'
+              - 'bg-green-600 text-white'
+            - when 'draft'
+              - 'bg-gray-600 text-gray-300'
+            - when 'blocked'
+              - 'bg-red-600 text-white'
+            span class="px-2 py-1 text-xs rounded #{status_class}"
+              = t("channels.statuses.#{channel.status}")
+          .space-y-2.text-sm.mb-4
+            - if channel.last_inbound_at
+              .flex.justify-between.text-gray-400
+                span = t('channels.fields.last_inbound') + ':'
+                span
+                  = time_ago_in_words(channel.last_inbound_at)
+                  = ' ' + t('time.ago')
+            - if channel.last_delivery_status
+              .flex.justify-between.text-gray-400
+                span = t('channels.fields.status') + ':'
+                span = channel.last_delivery_status
+            - if channel.last_outbound_error
+              .text-red-400.text-xs.mt-2
+                = channel.last_outbound_error.truncate(50)
+          .flex.space-x-2
+            = link_to workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
+              = t('common.view')
+            = link_to edit_workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
+              = t('common.edit')
+  - else
+    .bg-gray-800.rounded-lg.p-12.text-center.border.border-gray-700
+      .text-6xl.mb-4 📡
+      h3.text-xl.font-semibold.text-white.mb-2 = t('channels.no_channels')
+      p.text-gray-400.mb-6 = t('channels.connect_description')
+      = link_to new_workspace_chatbot_channel_path(@workspace, @chatbot), class: "inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
+        = t('channels.add')

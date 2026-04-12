@@ -38,6 +38,13 @@ ru:
     update_success: "Рабочее пространство успешно обновлено"
     delete_success: "Рабочее пространство успешно удалено"
     delete_confirm: "Вы уверены? Это удалит все боты, документы и статистику."
+    danger_zone: "Опасная зона"
+    delete_warning: "Удаление рабочего пространства удалит все связанные боты, документы, базы знаний и статистику. Это действие необратимо."
+    fields:
+      name_placeholder: "Моя команда"
+      name_hint: "Название вашего рабочего пространства"
+      slug_placeholder: "my-team"
+      slug_hint: "URL-дружественный идентификатор (строчные буквы, дефисы)"
     stats:
       total_bots: "Всего ботов"
       total_tokens: "Всего токенов"
@@ -116,6 +123,117 @@ ru:
       documents: "Документов"
       requests: "запросов"
       chunks_indexed: "чанков проиндексировано"
+      
+  channels:
+    title: "Каналы"
+    new: "Новый канал"
+    edit: "Редактировать канал"
+    add: "Добавить канал"
+    create_success: "Канал успешно создан"
+    update_success: "Канал успешно обновлен"
+    delete_success: "Канал успешно удален"
+    delete_confirm: "Вы уверены, что хотите удалить этот канал?"
+    no_channels: "Каналы не настроены"
+    no_channels_workspace: "В этом рабочем пространстве еще нет настроенных каналов"
+    connect_description: "Подключите мессенджеры для приема сообщений от пользователей"
+    select_provider: "Выберите провайдера"
+    test_connection: "Тест подключения"
+    webhook_url: "Webhook URL"
+    webhook_url_hint: "Используйте этот URL для настройки webhook в вашем мессенджере"
+    recent_conversations: "Недавние разговоры"
+    no_conversations: "Еще нет разговоров"
+    started: "Начато"
+    danger_zone: "Опасная зона"
+    delete_warning: "Удаление канала отключит интеграцию и отвяжет все разговоры"
+    setup_guide: "Руководство по настройке"
+    showing_recent: "Показаны последние %{count} каналов"
+    manage_title: "Управление каналами"
+    manage_short: "Управлять каналами"
+    all_channels_subtitle: "Все настроенные каналы публикации"
+    create_channel_hint: "Выберите бота ниже, чтобы добавить новый канал"
+    add_new_channel: "Добавить новый канал"
+    select_bot_to_add_channel: "Выберите бота, для которого хотите добавить канал:"
+    channels_count: "каналов"
+    ago: "назад"
+    last_inbound: "Последнее входящее"
+    activate: "Активировать"
+    block: "Заблокировать"
+    unblock: "Разблокировать"
+    activated_success: "Канал успешно активирован"
+    activate_failed: "Не удалось активировать канал"
+    blocked_success: "Канал успешно заблокирован"
+    block_failed: "Не удалось заблокировать канал"
+    block_confirm: "Вы уверены, что хотите заблокировать этот канал? Он перестанет принимать сообщения."
+    send_test_message: "Отправить тестовое сообщение"
+    send_message: "Отправить сообщение"
+    sending_as: "Отправка от имени"
+    chat_id: "ID чата (chat_id)"
+    chat_id_placeholder: "123456789, -1001234567890 или @channel"
+    chat_id_hint: "Для личных чатов: числовой ID (без @). Для каналов: @username или -100xxx. Узнать свой ID: @userinfobot"
+    message_text: "Текст сообщения"
+    message_text_placeholder: "Введите текст сообщения..."
+    name_placeholder: "Например: Основной бот поддержки"
+    name_hint: "Произвольное название для удобной идентификации канала"
+    
+    providers:
+      telegram: "Telegram"
+      vk: "ВКонтакте"
+      maxim: "Max Messenger"
+      
+    statuses:
+      draft: "Черновик"
+      active: "Активирован"
+      blocked: "Заблокирован"
+      
+    fields:
+      name: "Название канала"
+      provider: "Провайдер"
+      status: "Статус"
+      connection_mode: "Режим подключения"
+      last_delivery: "Последняя доставка"
+      last_inbound: "Последнее входящее"
+      last_poll: "Последний опрос"
+      last_error: "Последняя ошибка"
+      external_identifier: "Идентификатор"
+    
+    connection_modes:
+      webhook: "Webhook (Production)"
+      polling: "Polling (Development)"
+      
+    telegram:
+      bot_token: "Bot Token"
+      bot_token_hint: "Получите токен от @BotFather в Telegram"
+      connection_mode: "Режим подключения"
+      connection_mode_hint: "Webhook для production (требует HTTPS), Polling для development (проверка каждые 2 секунды)"
+      
+    vk:
+      access_token: "Токен доступа"
+      access_token_hint: "Токен доступа группы из настроек ВКонтакте"
+      secret_key: "Секретный ключ"
+      secret_key_hint: "Секретный ключ для проверки запросов"
+      confirmation_code: "Код подтверждения"
+      confirmation_code_hint: "Код подтверждения из настроек Callback API"
+      
+    max:
+      api_key: "API ключ"
+      api_key_hint: "API ключ для Max Messenger"
+      
+    help:
+      telegram:
+        step1: "Откройте @BotFather в Telegram и создайте нового бота командой /newbot"
+        step2: "Следуйте инструкциям, чтобы задать имя и username для бота"
+        step3: "Скопируйте полученный токен (например, 123456:ABC-DEF1234ghIkl...)"
+        step4: "Вставьте токен в поле выше и нажмите 'Тест подключения'"
+      vk:
+        step1: "Создайте сообщество ВКонтакте или используйте существующее"
+        step2: "Перейдите в Управление → Настройки → Работа с API"
+        step3: "Создайте токен доступа с правами на управление сообществом"
+        step4: "В разделе Сообщения → Настройки для бота включите возможности бота"
+        step5: "В Callback API добавьте webhook URL и скопируйте секретный ключ и код подтверждения"
+      max:
+        step1: "Зарегистрируйтесь в Max Messenger и создайте бота"
+        step2: "Получите API ключ из настроек бота"
+        step3: "Вставьте API ключ в поле выше и сохраните"
       
   documents:
     title: "Документы базы знаний"
@@ -264,25 +382,6 @@ ru:
       output_tokens: "Исходящих токенов"
       embedding_tokens: "Токенов эмбеддингов"
       average_tokens: "Средние токены на запрос"
-      
-  channels:
-    title: "Каналы"
-    add: "Добавить канал"
-    no_channels: "Каналы еще не настроены"
-    providers:
-      telegram: "Telegram"
-      vk: "ВКонтакте"
-      max: "Max messenger"
-    statuses:
-      inactive: "Неактивен"
-      active: "Активен"
-      error: "Ошибка"
-    fields:
-      provider: "Провайдер"
-      status: "Статус"
-      last_delivery: "Последняя доставка"
-      last_inbound: "Последнее входящее"
-      last_error: "Последняя ошибка"
       
   admin:
     title: "Панель администратора"

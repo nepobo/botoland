@@ -7,6 +7,10 @@ class WorkspacePolicy < ApplicationPolicy
     user.platform_admin? || is_owner? || membership.present?
   end
 
+  def workspace_index?
+    show?
+  end
+
   def create?
     user.present?
   end
