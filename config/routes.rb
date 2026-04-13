@@ -2,11 +2,12 @@ Rails.application.routes.draw do
   devise_for :users
   authenticated :user do
     root "dashboard#index", as: :authenticated_root
+    resource :settings, only: %i[edit update], controller: "user_settings"
 
     # Workspaces and chatbots
     resources :workspaces do
       member do
-        get 'channels', to: 'chatbot_channels#workspace_index', as: 'channels'
+        get "channels", to: "chatbot_channels#workspace_index", as: "channels"
       end
 
       resources :knowledge_bases do

@@ -5,7 +5,9 @@ module Admin
     before_action :set_connection, only: %i[edit update test_connection toggle_block]
 
     def index
-      @connections = AiAgentConnection.order(:provider_key)
+      @connections = AiAgentConnection.order(:provider_key).to_a.sort_by do |connection|
+        [status_sort_priority(connection), connection.provider_key.to_s]
+      end
       @provider_options = AiAgentConnection.available_new_provider_options
       @unavailable_connections = @connections.reject(&:credentials_configured?)
 
@@ -107,6 +109,14 @@ module Admin
       return value_str if value_str.length < 10
 
       "#{value_str[0..5]}...#{value_str[-4..-1]} (length: #{value_str.length})"
+    end
+
+    def status_sort_priority(connection)
+      return 0 if connection.active? && !connection.blocked? && connection.credentials_configured?
+      return 1 if !connection.blocked? && connection.credentials_configured?
+      return 2 if connection.blocked?
+
+      3
     end
   end
 end

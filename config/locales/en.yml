@@ -28,6 +28,53 @@
 #       enabled: "ON"
 
 en:
+  app:
+    name: "Botoland"
+    tagline: "Workspace-first AI bot platform"
+
+  navigation:
+    settings: "Settings"
+    admin: "Admin"
+    logout: "Sign out"
+    sign_in: "Sign in"
+    create_account: "Create account"
+
+  languages:
+    en: "English"
+    ru: "Russian"
+
+  auth:
+    sign_in_to: "Sign in to %{app_name}"
+    create_account: "Create your account"
+    minimum_characters: "(%{count} characters minimum)"
+    confirm_password: "Confirm password"
+    sign_up: "Sign up"
+    log_in: "Log in"
+    forgot_password: "Forgot your password?"
+    no_confirmation_instructions: "Didn't receive confirmation instructions?"
+    no_unlock_instructions: "Didn't receive unlock instructions?"
+    sign_in_with: "Sign in with %{provider}"
+
+  home:
+    phase_completed: "Phase 1-5 completed"
+    hero_title: "Build and deploy AI bots to Telegram, VK, and Max Messenger"
+    hero_description: "Complete platform with workspaces, versioned bots, RAG knowledge bases, multiple AI providers, messenger integrations, usage statistics, and admin oversight"
+    card_integrations_title: "Messenger integrations"
+    card_integrations_text: "Telegram, VK, Max with channel management"
+    card_versions_title: "Bot versioning and RAG"
+    card_versions_text: "Draft, test, published states with knowledge base and rollback"
+
+  user_settings:
+    title: "User settings"
+    subtitle: "Configure your default interface preferences."
+    interface_language: "Default interface language"
+    interface_language_hint: "The selected language will be used automatically on next pages."
+    updated: "Settings updated successfully."
+
+  errors:
+    not_allowed: "You are not allowed to access this area."
+    not_allowed_action: "You are not allowed to perform this action."
+
   hello: "Hello world"
 
   test_chat:
@@ -46,6 +93,9 @@ en:
     actions: "Actions"
     view: "View"
     new: "New"
+    view_all: "View all"
+    not_available: "N/A"
+    any: "Any"
     search: "Search"
     ago: "ago"
   
@@ -181,6 +231,64 @@ en:
       used_by: "Used by Bots"
 
   admin:
+    badge: "Platform admin"
+    operational_overview: "Operational overview"
+    manage_users: "Manage Users"
+    manage_workspaces: "Manage Workspaces"
+    recent_audit_logs: "Recent audit logs"
+    no_audit_logs: "No audit logs yet."
+    back_to_admin: "Back to Admin"
+    users_management: "Users Management"
+    workspaces_management: "Workspaces Management"
+    platform_admins: "Platform Admins"
+    platform_admin: "Platform Admin"
+    user: "User"
+    confirmed: "Confirmed"
+    new_7_days: "New (7 days)"
+    with_bots: "With Bots"
+    active: "Active"
+    inactive: "Inactive"
+    pending: "Pending"
+    activate: "Activate"
+    deactivate: "Deactivate"
+    deactivate_user: "Deactivate User"
+    activate_user: "Activate User"
+    grant_admin: "Grant Admin"
+    revoke_admin: "Revoke Admin"
+    confirm_toggle_user: "Are you sure you want to %{action} this user?"
+    confirm_toggle_platform_admin: "Are you sure you want to %{action} platform admin access?"
+    back_to_users: "Back to Users"
+    user_information: "User Information"
+    name: "Name"
+    owner: "Owner"
+    no_owned_workspaces: "No owned workspaces"
+    no_workspace_memberships: "No workspace memberships"
+    workspace_details: "Workspace Details"
+    back_to_list: "Back to List"
+    information: "Information"
+    total_bots: "Total Bots"
+    published_bots: "Published Bots"
+    test_bots: "Test Bots"
+    chatbots_count: "Chatbots (%{count})"
+    members_count: "Members (%{count})"
+    owned_workspaces: "Owned Workspaces (%{count})"
+    workspace_memberships: "Workspace Memberships (%{count})"
+    view_bot: "View Bot"
+    no_chatbots: "No chatbots yet"
+    recent_activity: "Recent Activity"
+    no_recent_activity: "No recent activity"
+    confirm_toggle_workspace: "Are you sure you want to %{action} this workspace?"
+    columns:
+      user: "User"
+      email: "Email"
+      role: "Role"
+      status: "Status"
+      joined: "Joined"
+      workspace: "Workspace"
+      owner: "Owner"
+      bots: "Bots"
+      members: "Members"
+      created: "Created"
     title: "Platform Admin"
     dashboard: "Dashboard"
     users: "Users"

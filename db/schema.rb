@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_062000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_093000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -212,6 +212,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_062000) do
     t.string "first_name"
     t.string "last_name"
     t.boolean "platform_admin", default: false, null: false
+    t.string "preferred_locale", default: "ru", null: false
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"

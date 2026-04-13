@@ -35,9 +35,9 @@
 
       div
         = f.label :provider, t('channels.fields.provider'), class: "block text-sm font-medium text-gray-300 mb-2"
-        = f.select :provider, ChatbotChannel.providers.keys.map { |p| [t("channels.providers.#{p}"), p] }, { include_blank: t('channels.select_provider') }, class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent", data: { action: "change->channelForm#updateFields" }
+        = f.select :provider, ChatbotChannel.providers.keys.map { |p| [t("channels.providers.#{p}"), p] }, { include_blank: t('channels.select_provider') }, class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 
-      #telegram-settings.space-y-4.hidden
+      #telegram-settings.space-y-4
         div
           = f.label :connection_mode, t('channels.telegram.connection_mode'), class: "block text-sm font-medium text-gray-300 mb-2"
           = f.select :connection_mode, ChatbotChannel.connection_modes.keys.map { |m| [t("channels.connection_modes.#{m}"), m] }, {}, class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -47,7 +47,7 @@
           = text_field_tag 'chatbot_channel[settings][bot_token]', @channel.settings['bot_token'], placeholder: "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11", class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           p.mt-1.text-sm.text-gray-400 = t('channels.telegram.bot_token_hint')
 
-      #vk-settings.space-y-4.hidden
+      #vk-settings.space-y-4
         div
           = label_tag :access_token, t('channels.vk.access_token'), class: "block text-sm font-medium text-gray-300 mb-2"
           = text_field_tag 'chatbot_channel[settings][access_token]', @channel.settings['access_token'], placeholder: "vk1.a...", class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -61,7 +61,7 @@
           = text_field_tag 'chatbot_channel[settings][confirmation_code]', @channel.settings['confirmation_code'], placeholder: "abc123def", class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           p.mt-1.text-sm.text-gray-400 = t('channels.vk.confirmation_code_hint')
 
-      #max-settings.space-y-4.hidden
+      #maxim-settings.space-y-4
         div
           = label_tag :api_key, t('channels.max.api_key'), class: "block text-sm font-medium text-gray-300 mb-2"
           = text_field_tag 'chatbot_channel[settings][api_key]', @channel.settings['api_key'], placeholder: "max_api_key_...", class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -78,24 +78,38 @@
       = render 'channels_help'
 
 javascript:
-  document.addEventListener('DOMContentLoaded', () => {
-    const providerSelect = document.querySelector('select[name="chatbot_channel[provider]"]');
-    
-    function updateFields() {
-      const provider = providerSelect.value;
-      document.querySelectorAll('[id$="-settings"]').forEach(el => {
-        el.classList.add('hidden');
-      });
-      if (provider) {
-        const settingsEl = document.getElementById(`${provider}-settings`);
+  (() => {
+    function bindChannelProviderFields() {
+      const form = document.querySelector('form[action*="/channels"]');
+      if (!form || form.dataset.providerFieldsBound === 'true') return;
+
+      const providerSelect = form.querySelector('select[name="chatbot_channel[provider]"]');
+      if (!providerSelect) return;
+
+      const updateFields = () => {
+        const provider = providerSelect.value;
+        const sections = form.querySelectorAll('[id$="-settings"]');
+
+        if (!provider) {
+          sections.forEach((el) => el.classList.remove('hidden'));
+          return;
+        }
+
+        sections.forEach((el) => {
+          el.classList.add('hidden');
+        });
+
+        const settingsEl = form.querySelector(`#${provider}-settings`);
         if (settingsEl) {
           settingsEl.classList.remove('hidden');
         }
-      }
-    }
-    
-    if (providerSelect) {
+      };
+
       providerSelect.addEventListener('change', updateFields);
+      form.dataset.providerFieldsBound = 'true';
       updateFields();
     }
-  });
+
+    document.addEventListener('turbo:load', bindChannelProviderFields);
+    document.addEventListener('DOMContentLoaded', bindChannelProviderFields);
+  })();

@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  SUPPORTED_LOCALES = %w[en ru].freeze
+
   has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner,
                               dependent: :restrict_with_exception
   has_many :workspace_memberships, dependent: :destroy
@@ -10,6 +12,8 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable, :confirmable,
          :recoverable, :rememberable, :validatable
+
+  validates :preferred_locale, inclusion: { in: SUPPORTED_LOCALES }, allow_nil: true
 
   def display_name
     [first_name, last_name].compact_blank.join(" ").presence || email

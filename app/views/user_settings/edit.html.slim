@@ -1,0 +1,17 @@
+.max-w-2xl.mx-auto
+  .bg-white.rounded-lg.shadow.p-6
+    h1.text-2xl.font-bold.text-gray-900 = t("user_settings.title")
+    p.mt-1.text-sm.text-gray-600 = t("user_settings.subtitle")
+
+    = form_with model: @user, url: settings_path, method: :patch, class: "mt-6 space-y-5" do |form|
+      div
+        = form.label :preferred_locale, t("user_settings.interface_language"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = form.select :preferred_locale,
+                      options_for_select([[t("languages.ru"), "ru"], [t("languages.en"), "en"]], @user.preferred_locale.presence || I18n.default_locale.to_s),
+                      {},
+                      class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+        p.mt-2.text-xs.text-gray-500 = t("user_settings.interface_language_hint")
+
+      .flex.items-center.gap-3
+        = form.submit t("common.save"), class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        = link_to t("common.back"), authenticated_root_path, class: "rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"

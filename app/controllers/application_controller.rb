@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+  before_action :set_locale
 
   rescue_from Pundit::NotAuthorizedError, with: :handle_not_authorized
 
@@ -14,10 +15,21 @@ class ApplicationController < ActionController::Base
   def require_platform_admin!
     return if current_user&.platform_admin?
 
-    redirect_to authenticated_root_path, alert: "You are not allowed to access this area."
+    redirect_to authenticated_root_path, alert: t("errors.not_allowed")
   end
 
   def handle_not_authorized
-    redirect_to authenticated_root_path, alert: "You are not allowed to perform this action."
+    redirect_to authenticated_root_path, alert: t("errors.not_allowed_action")
+  end
+
+  def set_locale
+    I18n.locale = resolve_locale
+  end
+
+  def resolve_locale
+    locale = current_user&.preferred_locale.presence || I18n.default_locale
+    locale = locale.to_sym if locale.respond_to?(:to_sym)
+
+    I18n.available_locales.include?(locale) ? locale : I18n.default_locale
   end
 end

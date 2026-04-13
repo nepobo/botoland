@@ -1,4 +1,4 @@
-.min-h-screen.bg-gray-50
+.min-h-screen.bg-gray-50 data-controller="chatbot-tabs"
   .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
     .mb-8
       .flex.justify-between.items-center
@@ -51,20 +51,14 @@
     .mb-6
       .border-b.border-gray-200
         nav.-mb-px.flex.space-x-8
-          a.border-indigo-500.text-indigo-600.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#overview"
+          button.border-indigo-500.text-indigo-600.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="overview" data-action="click->chatbot-tabs#show"
             | Overview
-          - if @knowledge_base
-            = link_to workspace_knowledge_base_path(@workspace, @knowledge_base), class: "border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" do
-              | Knowledge Base
-          - else
-            = link_to workspace_knowledge_bases_path(@workspace), class: "border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" do
-              | Knowledge Bases
-          a.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#channels"
+          button.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="knowledge_base" data-action="click->chatbot-tabs#show"
+            | Knowledge Base
+          button.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="channels" data-action="click->chatbot-tabs#show"
             | Channels (#{@channels.count})
-          a.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm href="#versions"
-            | Versions (#{@versions.count})
 
-    .bg-white.rounded-lg.shadow.p-6.mb-6
+    .bg-white.rounded-lg.shadow.p-6.mb-6 data-chatbot-tabs-target="panel" data-tab-panel="overview"
       h3.text-lg.font-medium.text-gray-900.mb-4 Configuration
       dl.grid.grid-cols-1.gap-4.sm:grid-cols-2
         div
@@ -83,3 +77,44 @@
         div
           dt.text-sm.font-medium.text-gray-600 Knowledge Base
           dd.mt-1.text-sm.text-gray-900 = @knowledge_base&.name || "Not selected"
+
+    .bg-white.rounded-lg.shadow.p-6.mb-6.hidden data-chatbot-tabs-target="panel" data-tab-panel="knowledge_base"
+      h3.text-lg.font-medium.text-gray-900.mb-4 Knowledge Base
+      - if @knowledge_base
+        p.text-sm.text-gray-700
+          strong Name:
+          |  #{@knowledge_base.name}
+        - if @knowledge_base.description.present?
+          p.text-sm.text-gray-600.mt-2 = @knowledge_base.description
+        .mt-4.grid.grid-cols-1.md:grid-cols-3.gap-4
+          .rounded-lg.border.border-gray-200.bg-gray-50.p-4
+            p.text-xs.text-gray-500 Documents
+            p.text-xl.font-semibold.text-gray-900.mt-1 = @knowledge_base.chatbot_documents.count
+          .rounded-lg.border.border-gray-200.bg-gray-50.p-4
+            p.text-xs.text-gray-500 Indexed chunks
+            p.text-xl.font-semibold.text-gray-900.mt-1 = @rag_stats[:indexed_chunks]
+          .rounded-lg.border.border-gray-200.bg-gray-50.p-4
+            p.text-xs.text-gray-500 Total chunks
+            p.text-xl.font-semibold.text-gray-900.mt-1 = @rag_stats[:total_chunks]
+        .mt-4
+          = link_to "Open Knowledge Base", workspace_knowledge_base_path(@workspace, @knowledge_base), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+      - else
+        p.text-sm.text-gray-600 No knowledge base selected for this chatbot.
+        .mt-4
+          = link_to "Select Knowledge Base", edit_workspace_chatbot_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+
+    .bg-white.rounded-lg.shadow.p-6.mb-6.hidden data-chatbot-tabs-target="panel" data-tab-panel="channels"
+      h3.text-lg.font-medium.text-gray-900.mb-4 Channels
+      - if @channels.any?
+        .space-y-3
+          - @channels.each do |channel|
+            .rounded-lg.border.border-gray-200.p-4.flex.items-center.justify-between
+              div
+                p.text-sm.font-medium.text-gray-900 = channel.name.presence || "Channel ##{channel.id}"
+                p.text-xs.text-gray-600.mt-1
+                  | #{channel.provider} · #{channel.status}
+              = link_to "Open", workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 text-sm"
+      - else
+        p.text-sm.text-gray-600 No channels configured yet.
+      .mt-4
+        = link_to "Manage Channels", workspace_chatbot_channels_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
