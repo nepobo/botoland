@@ -50,6 +50,7 @@ Rails.application.routes.draw do
 
     namespace :admin do
       root "dashboard#index"
+      resources :channel_message_logs, path: "channel-message-logs", only: [:index]
       resources :ai_agent_connections, path: "ai-agents", except: %i[show destroy] do
         member do
           post :test_connection

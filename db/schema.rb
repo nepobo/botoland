@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_11_133000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_13_062000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -50,12 +50,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_11_133000) do
     t.integer "connection_mode", default: 0, null: false, comment: "Connection mode: 0=webhook (production), 1=polling (development)"
     t.datetime "created_at", null: false
     t.string "external_identifier"
+    t.string "inbound_channel_name"
     t.datetime "last_delivery_at"
     t.string "last_delivery_status"
     t.datetime "last_inbound_at"
     t.text "last_outbound_error"
     t.datetime "last_poll_at", comment: "Last time polling was performed (for polling mode)"
     t.string "name"
+    t.string "outbound_channel_name"
     t.integer "provider", null: false
     t.jsonb "settings", default: {}, null: false
     t.integer "status", default: 0, null: false, comment: "Channel status: 0=draft, 1=active, 2=blocked"

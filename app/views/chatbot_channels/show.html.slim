@@ -58,6 +58,14 @@
         div
           p.text-sm.text-gray-400.mb-1 = t('channels.fields.external_identifier')
           p.text-white.font-mono.text-sm = @channel.external_identifier
+      - if @channel.outbound_channel_name.present?
+        div
+          p.text-sm.text-gray-400.mb-1 = t('channels.fields.outbound_channel_name')
+          p.text-white = @channel.outbound_channel_name
+      - if @channel.inbound_channel_name.present?
+        div
+          p.text-sm.text-gray-400.mb-1 = t('channels.fields.inbound_channel_name')
+          p.text-white = @channel.inbound_channel_name
       - if @channel.last_inbound_at
         div
           p.text-sm.text-gray-400.mb-1 = t('channels.fields.last_inbound')
@@ -101,8 +109,10 @@
       = form_with url: send_message_workspace_chatbot_channel_path(@workspace, @chatbot, @channel), method: :post, class: "space-y-4" do |f|
         div
           = label_tag :chat_id, t('channels.chat_id'), class: "block text-sm font-medium text-gray-300 mb-2"
-          = text_field_tag :chat_id, '', placeholder: t('channels.chat_id_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          = text_field_tag :chat_id, @channel.outbound_channel_name.presence || @channel.external_identifier, placeholder: t('channels.chat_id_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           p.mt-1.text-sm.text-gray-400 = t('channels.chat_id_hint')
+          - if @channel.outbound_channel_name.present?
+            p.mt-1.text-xs.text-gray-500 = t('channels.chat_id_prefilled_hint', channel: @channel.outbound_channel_name)
         div
           = label_tag :message_text, t('channels.message_text'), class: "block text-sm font-medium text-gray-300 mb-2"
           = text_area_tag :message_text, '', rows: 3, placeholder: t('channels.message_text_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"

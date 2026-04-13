@@ -24,6 +24,16 @@
         p.mt-1.text-sm.text-gray-400 = t('channels.name_hint')
 
       div
+        = f.label :outbound_channel_name, t('channels.fields.outbound_channel_name'), class: "block text-sm font-medium text-gray-300 mb-2"
+        = f.text_field :outbound_channel_name, placeholder: t('channels.outbound_channel_name_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        p.mt-1.text-sm.text-gray-400 = t('channels.outbound_channel_name_hint')
+
+      div
+        = f.label :inbound_channel_name, t('channels.fields.inbound_channel_name'), class: "block text-sm font-medium text-gray-300 mb-2"
+        = f.text_field :inbound_channel_name, placeholder: t('channels.inbound_channel_name_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        p.mt-1.text-sm.text-gray-400 = t('channels.inbound_channel_name_hint')
+
+      div
         = f.label :provider, t('channels.fields.provider'), class: "block text-sm font-medium text-gray-300 mb-2"
         = f.select :provider, ChatbotChannel.providers.keys.map { |p| [t("channels.providers.#{p}"), p] }, { include_blank: t('channels.select_provider') }, class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent", data: { action: "change->channelForm#updateFields" }
 

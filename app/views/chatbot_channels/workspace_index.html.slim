@@ -54,6 +54,14 @@
                       - if channel.external_identifier.present?
                         p.text-xs.text-gray-500.mt-1
                           | ID: #{channel.external_identifier}
+                      - if channel.outbound_channel_name.present?
+                        p.text-xs.text-gray-500.mt-1
+                          = t('channels.fields.outbound_channel_name')
+                          | : #{channel.outbound_channel_name}
+                      - if channel.inbound_channel_name.present?
+                        p.text-xs.text-gray-500.mt-1
+                          = t('channels.fields.inbound_channel_name')
+                          | : #{channel.inbound_channel_name}
                       - if channel.last_inbound_at.present?
                         p.text-xs.text-gray-500.mt-1
                           = t("channels.last_inbound")

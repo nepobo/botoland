@@ -11,7 +11,7 @@ module Webhooks
       event_type = params[:type]
 
       case event_type
-      when 'message'
+      when "message"
         process_message
       else
         head :ok
@@ -26,35 +26,43 @@ module Webhooks
     end
 
     def verify_api_key
-      api_key = @channel.settings['api_key']
-      provided_key = request.headers['X-Max-API-Key']
+      api_key = @channel.settings["api_key"]
+      provided_key = request.headers["X-Max-API-Key"]
 
-      unless api_key == provided_key
-        Rails.logger.warn "Max messenger API key mismatch for channel #{@channel.id}"
-        head :forbidden
-      end
+      return if api_key == provided_key
+
+      Rails.logger.warn "Max messenger API key mismatch for channel #{@channel.id}"
+      head :forbidden
+      nil
     end
 
     def verify_published_status
-      unless @chatbot.published?
-        Rails.logger.warn "Received webhook for unpublished bot: #{@chatbot.id}"
-        head :forbidden
-        return
-      end
+      return if @channel.can_receive_messages?
 
-      if @channel.blocked?
-        Rails.logger.warn "Received webhook for blocked channel: #{@channel.id}"
-        head :forbidden
-        return
-      end
+      Rails.logger.warn "Received webhook for unavailable channel: #{@channel.id}"
+      head :forbidden
+      nil
     end
 
     def process_message
       message_data = params[:message]
       return head :ok if message_data.blank?
 
+      ChannelMessageAuditLogger.log(
+        channel: @channel,
+        action: "channel_message.max.webhook_received",
+        metadata: { max_message_id: message_data[:id] }
+      )
+
       # Deduplicate by message id
-      return head :ok if processed_message?(message_data[:id])
+      if processed_message?(message_data[:id])
+        ChannelMessageAuditLogger.log(
+          channel: @channel,
+          action: "channel_message.max.duplicate_ignored",
+          metadata: { max_message_id: message_data[:id] }
+        )
+        return head :ok
+      end
 
       external_user_id = message_data[:user_id].to_s
       message_text = message_data[:text]
@@ -64,6 +72,16 @@ module Webhooks
       # Find or create conversation
       conversation = find_or_create_conversation(external_user_id)
 
+      ChannelMessageAuditLogger.log(
+        channel: @channel,
+        action: "channel_message.max.incoming_message",
+        conversation: conversation,
+        metadata: {
+          max_message_id: message_data[:id],
+          message_text: message_text
+        }
+      )
+
       # Process message in background
       ProcessMaxMessageJob.perform_later(
         conversation_id: conversation.id,
@@ -71,22 +89,31 @@ module Webhooks
         max_message_id: message_data[:id]
       )
 
+      ChannelMessageAuditLogger.log(
+        channel: @channel,
+        action: "channel_message.max.enqueued",
+        conversation: conversation,
+        metadata: { max_message_id: message_data[:id] }
+      )
+
       render json: { ok: true }
     rescue StandardError => e
       Rails.logger.error "Max messenger webhook error: #{e.message}"
       Rails.logger.error e.backtrace.join("\n")
-      
-      @channel.update(
-        status: :error,
-        last_outbound_error: e.message
+      @channel.update(last_outbound_error: e.message)
+
+      ChannelMessageAuditLogger.log(
+        channel: @channel,
+        action: "channel_message.max.webhook_error",
+        metadata: { error: e.message }
       )
-      
+
       head :internal_server_error
     end
 
     def processed_message?(message_id)
       cache_key = "max:message:#{@channel.id}:#{message_id}"
-      
+
       if Rails.cache.exist?(cache_key)
         true
       else
@@ -96,13 +123,15 @@ module Webhooks
     end
 
     def find_or_create_conversation(external_user_id)
-      @chatbot.conversations.find_or_create_by!(
+      conversation = @chatbot.conversations.find_or_create_by!(
         chatbot_channel: @channel,
         external_user_id: external_user_id
       ) do |conv|
         conv.started_at = Time.current
-        conv.last_message_at = Time.current
       end
+
+      conversation.update_column(:last_message_at, Time.current)
+      conversation
     end
   end
 end

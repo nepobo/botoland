@@ -21,6 +21,7 @@ class ChatbotsController < ApplicationController
     @knowledge_bases = @workspace.knowledge_bases.order(:name)
     @provider_options = AiAgentConnection.selectable_provider_options
     @unavailable_providers = AiAgentConnection.unavailable_provider_infos
+    @provider_models = build_provider_models_hash
     authorize @chatbot
   end
 
@@ -28,6 +29,7 @@ class ChatbotsController < ApplicationController
     @knowledge_bases = @workspace.knowledge_bases.order(:name)
     @provider_options = AiAgentConnection.selectable_provider_options
     @unavailable_providers = AiAgentConnection.unavailable_provider_infos
+    @provider_models = build_provider_models_hash
   end
 
   def create
@@ -35,6 +37,7 @@ class ChatbotsController < ApplicationController
     @knowledge_bases = @workspace.knowledge_bases.order(:name)
     @provider_options = AiAgentConnection.selectable_provider_options
     @unavailable_providers = AiAgentConnection.unavailable_provider_infos
+    @provider_models = build_provider_models_hash
     authorize @chatbot
 
     if @chatbot.save
@@ -109,5 +112,12 @@ class ChatbotsController < ApplicationController
       chatbot: %i[name slug description ai_provider ai_model
                   status logging_mode knowledge_base_id]
     )
+  end
+
+  def build_provider_models_hash
+    # Build a hash of provider => [models] for frontend model selection
+    AiProviders::ProviderFactory.supported_providers.each_with_object({}) do |provider, hash|
+      hash[provider] = AiProviders::ProviderFactory.popular_models(provider)
+    end.to_json
   end
 end

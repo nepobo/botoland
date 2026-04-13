@@ -3,7 +3,8 @@ class ChatbotChannelsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_workspace_and_chatbot, except: [:workspace_index]
   before_action :set_workspace_only, only: [:workspace_index]
-  before_action :set_channel, only: [:show, :edit, :update, :destroy, :test_connection, :activate, :block, :send_message]
+  before_action :set_channel,
+                only: %i[show edit update destroy test_connection activate block send_message]
   before_action :authorize_workspace
 
   # GET /workspaces/:workspace_id/channels
@@ -20,10 +21,19 @@ class ChatbotChannelsController < ApplicationController
     @channels = @chatbot.chatbot_channels.order(created_at: :desc)
   end
 
+  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
+  def show
+    @webhook_url = @channel.webhook_url
+    @recent_conversations = @channel.conversations.order(last_message_at: :desc).limit(10)
+  end
+
   # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/new
   def new
     @channel = @chatbot.chatbot_channels.build
   end
+
+  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/edit
+  def edit; end
 
   # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels
   def create
@@ -34,26 +44,16 @@ class ChatbotChannelsController < ApplicationController
       AuditLog.create!(
         workspace: @workspace,
         user: current_user,
-        action: 'chatbot_channel.created',
+        action: "chatbot_channel.created",
         auditable: @channel,
         occurred_at: Time.current,
         metadata: { provider: @channel.provider, chatbot_id: @chatbot.id }
       )
 
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t('channels.create_success')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.create_success")
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
-  end
-
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
-  def show
-    @webhook_url = @channel.webhook_url
-    @recent_conversations = @channel.conversations.order(last_message_at: :desc).limit(10)
-  end
-
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/edit
-  def edit
   end
 
   # PATCH /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
@@ -63,15 +63,15 @@ class ChatbotChannelsController < ApplicationController
       AuditLog.create!(
         workspace: @workspace,
         user: current_user,
-        action: 'chatbot_channel.updated',
+        action: "chatbot_channel.updated",
         auditable: @channel,
         occurred_at: Time.current,
         metadata: { provider: @channel.provider }
       )
 
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t('channels.update_success')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.update_success")
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -81,14 +81,14 @@ class ChatbotChannelsController < ApplicationController
     AuditLog.create!(
       workspace: @workspace,
       user: current_user,
-      action: 'chatbot_channel.deleted',
+      action: "chatbot_channel.deleted",
       auditable: @channel,
       occurred_at: Time.current,
       metadata: { provider: @channel.provider, chatbot_id: @chatbot.id }
     )
 
     @channel.destroy!
-    redirect_to workspace_chatbot_channels_path(@workspace, @chatbot), notice: t('channels.delete_success')
+    redirect_to workspace_chatbot_channels_path(@workspace, @chatbot), notice: t("channels.delete_success")
   end
 
   # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/test_connection
@@ -110,14 +110,15 @@ class ChatbotChannelsController < ApplicationController
       AuditLog.create!(
         workspace: @workspace,
         user: current_user,
-        action: 'chatbot_channel.activated',
+        action: "chatbot_channel.activated",
         auditable: @channel,
         occurred_at: Time.current,
         metadata: { provider: @channel.provider }
       )
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t('channels.activated_success')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel),
+                  notice: t("channels.activated_success")
     else
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: t('channels.activate_failed')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: t("channels.activate_failed")
     end
   end
 
@@ -127,20 +128,20 @@ class ChatbotChannelsController < ApplicationController
       AuditLog.create!(
         workspace: @workspace,
         user: current_user,
-        action: 'chatbot_channel.blocked',
+        action: "chatbot_channel.blocked",
         auditable: @channel,
         occurred_at: Time.current,
         metadata: { provider: @channel.provider }
       )
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t('channels.blocked_success')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.blocked_success")
     else
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: t('channels.block_failed')
+      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: t("channels.block_failed")
     end
   end
 
   # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/send_message
   def send_message
-    chat_id = params[:chat_id]
+    chat_id = params[:chat_id].presence || @channel.outbound_channel_name.presence || @channel.external_identifier
     text = params[:message_text]
 
     result = @channel.send_message(chat_id: chat_id, text: text)
@@ -174,6 +175,13 @@ class ChatbotChannelsController < ApplicationController
   end
 
   def channel_params
-    params.require(:chatbot_channel).permit(:provider, :name, :connection_mode, settings: {})
+    params.require(:chatbot_channel).permit(
+      :provider,
+      :name,
+      :outbound_channel_name,
+      :inbound_channel_name,
+      :connection_mode,
+      settings: {}
+    )
   end
 end

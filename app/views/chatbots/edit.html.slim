@@ -9,7 +9,7 @@
 
     .bg-white.rounded-lg.shadow-lg.max-w-2xl
       .px-6.py-8
-        = form_with model: [@workspace, @chatbot], class: "space-y-6" do |form|
+        = form_with model: [@workspace, @chatbot], class: "space-y-6", data: { controller: "chatbot-form", chatbot_form_models_value: @provider_models } do |form|
           = render "devise/shared/error_messages", resource: @chatbot
 
           div
@@ -26,7 +26,7 @@
 
           div
             = form.label :ai_provider, "AI Provider", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :ai_provider, options_for_select(@provider_options, @chatbot.ai_provider), { include_blank: "Select a provider" }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", disabled: @provider_options.empty?
+            = form.select :ai_provider, options_for_select(@provider_options, @chatbot.ai_provider), { include_blank: "Select a provider" }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", disabled: @provider_options.empty?, data: { action: "change->chatbot-form#updateModels", chatbot_form_target: "provider" }
             - if @provider_options.empty?
               p.mt-1.text-xs.text-amber-700 No providers are available. Add provider credentials and sync AI connections.
             - elsif @unavailable_providers.any?
@@ -35,7 +35,8 @@
 
           div
             = form.label :ai_model, "Model", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.text_field :ai_model, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            = form.select :ai_model, options_for_select([], @chatbot.ai_model), { include_blank: "Select a model" }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", data: { chatbot_form_target: "model" }
+            p.mt-1.text-xs.text-gray-500 Select a model from the available options for the chosen provider
 
           div
             = form.label :logging_mode, "Logging Mode", class: "block text-sm font-medium text-gray-700 mb-1"

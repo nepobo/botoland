@@ -53,6 +53,16 @@ en:
       archived: "Archived (Disabled)"
       disabled: "Disabled"
     status_hint: "Set to 'Archived' to disable the bot"
+
+  channels:
+    outbound_channel_name_placeholder: "Example: Telegram @my_support_channel"
+    outbound_channel_name_hint: "Where the bot sends outbound messages"
+    inbound_channel_name_placeholder: "Example: Telegram @my_support_bot"
+    inbound_channel_name_hint: "Where the channel receives inbound messages"
+    chat_id_prefilled_hint: "The field is prefilled from channel settings: %{channel}"
+    fields:
+      outbound_channel_name: "Outbound Channel (to)"
+      inbound_channel_name: "Inbound Channel (from)"
       
   documents:
     title: "Knowledge Base Documents"
@@ -224,3 +234,19 @@ en:
         active: "Connection is active"
         status: "Status"
         last_test: "Last Test"
+    channel_logs:
+      title: "Channel Message Logs"
+      subtitle: "Incoming channel messages and AI processing trace"
+      entries: "Log Entries"
+      empty: "No message logs yet."
+      status:
+        ok: "Successful"
+        failed: "Failed"
+      filters:
+        provider: "Provider"
+        chatbot: "Chatbot"
+        channel: "Channel"
+        status: "Status"
+        conversation: "Conversation ID"
+        apply: "Apply filters"
+        reset: "Reset"

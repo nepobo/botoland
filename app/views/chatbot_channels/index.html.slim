@@ -47,6 +47,14 @@
             span class="px-2 py-1 text-xs rounded #{status_class}"
               = t("channels.statuses.#{channel.status}")
           .space-y-2.text-sm.mb-4
+            - if channel.outbound_channel_name.present?
+              .flex.justify-between.text-gray-400
+                span = t('channels.fields.outbound_channel_name') + ':'
+                span = channel.outbound_channel_name
+            - if channel.inbound_channel_name.present?
+              .flex.justify-between.text-gray-400
+                span = t('channels.fields.inbound_channel_name') + ':'
+                span = channel.inbound_channel_name
             - if channel.last_inbound_at
               .flex.justify-between.text-gray-400
                 span = t('channels.fields.last_inbound') + ':'

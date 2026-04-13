@@ -1,0 +1,89 @@
+section.space-y-8
+  div
+    p.text-sm.font-medium.uppercase.tracking-[0.3em].text-indigo-600 Platform admin
+    h2.mt-2.text-3xl.font-semibold.text-gray-900 = t("admin.channel_logs.title")
+    p.mt-2.text-sm.text-gray-600 = t("admin.channel_logs.subtitle")
+
+  .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+    = form_with url: admin_channel_message_logs_path, method: :get, local: true, class: "grid gap-4 md:grid-cols-5" do |f|
+      div
+        = label_tag :provider, t("admin.channel_logs.filters.provider"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = select_tag :provider, options_for_select([["Any", ""], ["Telegram", "telegram"], ["VK", "vk"], ["Max", "max"]], params[:provider]), class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      div
+        = label_tag :chatbot_id, t("admin.channel_logs.filters.chatbot"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = select_tag :chatbot_id, options_for_select([["Any", ""]] + @chatbots.map { |bot| ["#{bot.name} (##{bot.id})", bot.id] }, params[:chatbot_id]), class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      div
+        = label_tag :channel_id, t("admin.channel_logs.filters.channel"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = select_tag :channel_id, options_for_select([["Any", ""]] + @channels.map { |channel| ["##{channel.id} #{channel.provider} · #{channel.chatbot.name}", channel.id] }, params[:channel_id]), class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      div
+        = label_tag :status, t("admin.channel_logs.filters.status"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = select_tag :status, options_for_select([["Any", ""], [t("admin.channel_logs.status.ok"), "ok"], [t("admin.channel_logs.status.failed"), "failed"]], params[:status]), class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      div
+        = label_tag :conversation_id, t("admin.channel_logs.filters.conversation"), class: "block text-sm font-medium text-gray-700 mb-1"
+        = text_field_tag :conversation_id, params[:conversation_id], placeholder: "123", class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      .md:col-span-5.flex.gap-3
+        = submit_tag t("admin.channel_logs.filters.apply"), class: "btn btn-primary"
+        = link_to t("admin.channel_logs.filters.reset"), admin_channel_message_logs_path, class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50"
+
+  section.rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
+    h3.text-lg.font-semibold.text-gray-900 = t("admin.channel_logs.entries")
+    .mt-4.space-y-3
+      - @logs.each do |log|
+        .rounded-lg.border.border-gray-200.p-4
+          .flex.flex-wrap.items-center.justify-between.gap-3
+            div
+              p.text-sm.font-semibold.text-gray-900 = log.action
+              p.text-xs.text-gray-600
+                | #{l(log.occurred_at, format: :short)} · workspace ##{log.workspace_id}
+            - provider = log.metadata["provider"]
+            - if provider.present?
+              span.rounded-full.bg-gray-100.px-3.py-1.text-xs.font-medium.text-gray-700 = provider
+          .mt-3.grid.gap-2.text-sm.text-gray-700.md:grid-cols-2
+            - if log.metadata["inbound_channel"].present?
+              p.md:col-span-2
+                span.font-medium.text-green-700 Inbound:
+                |  
+                span.text-green-600 = log.metadata["inbound_channel"]
+            - if log.metadata["outbound_channel"].present?
+              p.md:col-span-2
+                span.font-medium.text-blue-700 Outbound:
+                |  
+                span.text-blue-600 = log.metadata["outbound_channel"]
+            - if log.metadata["chatbot_id"].present?
+              p
+                span.font-medium Chatbot:
+                |  ##{log.metadata["chatbot_id"]}
+            - if log.metadata["channel_id"].present?
+              p
+                span.font-medium Channel:
+                |  ##{log.metadata["channel_id"]}
+            - if log.metadata["conversation_id"].present?
+              p
+                span.font-medium Conversation:
+                |  ##{log.metadata["conversation_id"]}
+            - if log.metadata["external_user_id"].present?
+              p
+                span.font-medium User:
+                |  #{log.metadata["external_user_id"]}
+            - if log.metadata["ai_provider"].present? || log.metadata["ai_model"].present?
+              p.md:col-span-2
+                span.font-medium AI:
+                |  #{log.metadata["ai_provider"]} / #{log.metadata["ai_model"]}
+            - if log.metadata["message_preview"].present?
+              p.md:col-span-2
+                span.font-medium Incoming:
+                |  #{log.metadata["message_preview"]}
+            - if log.metadata["reply_preview"].present?
+              p.md:col-span-2
+                span.font-medium Reply:
+                |  #{log.metadata["reply_preview"]}
+            - if log.metadata["delivery_message"].present?
+              p.md:col-span-2
+                span.font-medium Delivery:
+                |  #{log.metadata["delivery_message"]}
+            - if log.metadata["error"].present?
+              p.md:col-span-2.text-red-700
+                span.font-medium Error:
+                |  #{log.metadata["error"]}
+      - if @logs.empty?
+        p.text-sm.text-gray-600 = t("admin.channel_logs.empty")

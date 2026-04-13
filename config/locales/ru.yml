@@ -170,10 +170,15 @@ ru:
     chat_id: "ID чата (chat_id)"
     chat_id_placeholder: "123456789, -1001234567890 или @channel"
     chat_id_hint: "Для личных чатов: числовой ID (без @). Для каналов: @username или -100xxx. Узнать свой ID: @userinfobot"
+    chat_id_prefilled_hint: "Поле заполнено из настроек канала: %{channel}"
     message_text: "Текст сообщения"
     message_text_placeholder: "Введите текст сообщения..."
     name_placeholder: "Например: Основной бот поддержки"
     name_hint: "Произвольное название для удобной идентификации канала"
+    outbound_channel_name_placeholder: "Например: Telegram @my_support_channel"
+    outbound_channel_name_hint: "Куда бот отправляет исходящие сообщения"
+    inbound_channel_name_placeholder: "Например: Telegram @my_support_bot"
+    inbound_channel_name_hint: "Откуда канал принимает входящие сообщения"
     
     providers:
       telegram: "Telegram"
@@ -187,6 +192,8 @@ ru:
       
     fields:
       name: "Название канала"
+      outbound_channel_name: "Канал отправки (куда)"
+      inbound_channel_name: "Канал приема (откуда)"
       provider: "Провайдер"
       status: "Статус"
       connection_mode: "Режим подключения"
@@ -441,6 +448,22 @@ ru:
         active: "Подключение активно"
         status: "Статус"
         last_test: "Последняя проверка"
+    channel_logs:
+      title: "Логи сообщений каналов"
+      subtitle: "Входящие сообщения канала и трассировка обработки ИИ"
+      entries: "Записи логов"
+      empty: "Логов сообщений пока нет."
+      status:
+        ok: "Успешные"
+        failed: "С ошибками"
+      filters:
+        provider: "Провайдер"
+        chatbot: "Чат-бот"
+        channel: "Канал"
+        status: "Статус"
+        conversation: "ID диалога"
+        apply: "Применить фильтры"
+        reset: "Сбросить"
       
   dashboard:
     welcome: "Добро пожаловать"

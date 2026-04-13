@@ -1,6 +1,33 @@
 # Factory for creating AI provider instances
 module AiProviders
   class ProviderFactory
+    OPENAI_MODEL_ALIASES = {
+      "gpt-4-mini" => "gpt-4o-mini"
+    }.freeze
+
+    POPULAR_MODELS = {
+      "openai" => [
+        "gpt-4o",
+        "gpt-4o-mini",
+        "gpt-4-turbo",
+        "gpt-3.5-turbo"
+      ],
+      "gemini" => [
+        "gemini-1.5-pro",
+        "gemini-1.5-flash",
+        "gemini-pro"
+      ],
+      "yandex_gpt" => %w[
+        yandexgpt-pro
+        yandexgpt
+        yandexgpt-lite
+      ],
+      "deepseek" => %w[
+        deepseek-chat
+        deepseek-reasoner
+      ]
+    }.freeze
+
     PROVIDERS = {
       "openai" => {
         class_name: "AiProviders::OpenaiProvider",
@@ -115,6 +142,10 @@ module AiProviders
         provider_config(provider).fetch(:supported_models, nil)
       end
 
+      def popular_models(provider)
+        POPULAR_MODELS.fetch(provider.to_s.downcase, [])
+      end
+
       def model_supported?(provider, model)
         allowed_models = supported_models(provider)
         return true if allowed_models.blank?
@@ -123,7 +154,7 @@ module AiProviders
       end
 
       def normalize_model(provider, model)
-        candidate_model = model.presence || default_model(provider)
+        candidate_model = normalize_model_alias(provider, model.presence || default_model(provider))
         return candidate_model if model_supported?(provider, candidate_model)
 
         default_model(provider)
@@ -183,6 +214,17 @@ module AiProviders
       end
 
       private
+
+      def normalize_model_alias(provider, model)
+        return model if model.blank?
+
+        case provider.to_s.downcase
+        when "openai"
+          OPENAI_MODEL_ALIASES.fetch(model, model)
+        else
+          model
+        end
+      end
 
       def provider_config(provider)
         PROVIDERS.fetch(provider.to_s.downcase, {})

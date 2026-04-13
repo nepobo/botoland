@@ -19,4 +19,3 @@ development:
     class: TelegramPollingJob
     queue: default
     schedule: every 2 seconds
-    schedule: every 2 seconds

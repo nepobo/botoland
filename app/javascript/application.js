@@ -1,4 +1,5 @@
 import "@hotwired/turbo-rails"
+import "@hotwired/stimulus-loading"
 
 function scrollTestChatToBottom() {
   const messagesContainer = document.getElementById("chat-messages")
@@ -20,3 +21,4 @@ document.addEventListener("turbo:before-stream-render", (event) => {
     requestAnimationFrame(scrollTestChatToBottom)
   }
 })
+import "controllers"

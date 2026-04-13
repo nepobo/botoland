@@ -10,6 +10,7 @@ gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
+gem "stimulus-rails"
 gem "turbo-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "bcrypt", "~> 3.1"
