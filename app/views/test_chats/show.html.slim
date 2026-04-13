@@ -1,4 +1,4 @@
-.h-screen.bg-gray-50.flex.flex-col
+.h-screen.bg-gray-50.flex.flex-col data-controller="chat"
   .bg-white.border-b.border-gray-200.px-6.py-4.shadow-sm
     .flex.items-center.justify-between
       div
@@ -31,7 +31,7 @@
           |  chunks indexed
         = button_to "Clear History", clear_history_workspace_chatbot_test_chat_path(@workspace, @chatbot), method: :delete, data: { confirm: "Are you sure you want to clear the chat history?" }, class: "px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50"
 
-  #chat-messages.flex-1.overflow-y-auto.px-6.py.space-y-4.print:p-0 data-controller="chat"
+  #chat-messages.flex-1.overflow-y-auto.px-6.py.space-y-4.print:p-0 data-chat-target="messages"
     - if @messages.any?
       - @messages.each do |message|
         = render "message", message: message, chatbot: @chatbot
@@ -42,7 +42,7 @@
           h3.text-xl.font-medium.text-gray-900.mb-2 Start a conversation
           p.text-gray-600 Type a message below to test your chatbot
 
-    #typing-indicator.hidden.justify-start
+    #typing-indicator.hidden.justify-start data-chat-target="typingIndicator"
       .max-w-3xl.bg-white.border.border-gray-200.rounded-lg.px-4.py-3.shadow-sm
         .flex.items-center.space-x-2
           .w-2.h-2.bg-gray-400.rounded-full.animate-bounce style="animation-delay: 0ms"
@@ -50,6 +50,8 @@
           .w-2.h-2.bg-gray-400.rounded-full.animate-bounce style="animation-delay: 300ms"
 
   #chat-errors
+
+  #rag-prompt-debug
 
   #chat-form-container.bg-white.border-t.border-gray-200.px-6.py-4
     = render "form", workspace: @workspace, chatbot: @chatbot

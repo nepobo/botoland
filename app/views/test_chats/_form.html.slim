@@ -1,12 +1,12 @@
-= form_with url: send_message_workspace_chatbot_test_chat_path(workspace, chatbot), method: :post, id: "chat-form" do |form|
+= form_with url: send_message_workspace_chatbot_test_chat_path(workspace, chatbot), method: :post, id: "chat-form", data: { chat_target: "form", action: "submit->chat#submit" } do |form|
   .flex.items-end.space-x-4
     .flex-1
-      = form.text_area :content, rows: 1, placeholder: "Type your message...", autofocus: true, class: "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+      = form.text_area :content, rows: 1, placeholder: "Type your message...", autofocus: true, class: "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none", data: { chat_target: "input", action: "keydown->chat#keydown" }
     .flex.items-center.space-x-2
       label.flex.items-center.space-x-2.text-sm.text-gray-700
         = form.check_box :use_rag, { checked: true, class: "rounded bg-white border-gray-300 text-indigo-600 focus:ring-indigo-500" }
         span Use RAG
-      = form.submit "Send", class: "px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+      = form.submit "Send", class: "px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer", data: { chat_target: "submitBtn" }
 - if chatbot.logging_mode == "logging_disabled"
   p.mt-2.text-xs.text-red-400
     | ⚠️ Logging is disabled. Messages will not be stored, but token usage will be tracked.

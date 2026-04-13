@@ -2,4 +2,4 @@
 = turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @user_message, chatbot: @chatbot }
 = turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @assistant_message, chatbot: @chatbot }
 = turbo_stream.update "chat-errors", ""
-= turbo_stream.replace "chat-form-container", partial: "test_chats/form", locals: { workspace: @workspace, chatbot: @chatbot }
+= turbo_stream.update "rag-prompt-debug", partial: "test_chats/prompt_debug", locals: { prompt: @debug_prompt }

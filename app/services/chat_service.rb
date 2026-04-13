@@ -13,8 +13,9 @@ class ChatService
   # Generate a response for a user message
   # @param content [String] User message content
   # @param use_rag [Boolean] Whether to use RAG for context
+  # @param debug_prompt [Boolean] Whether to include prompt debug output
   # @return [Hash] { content:, usage: }
-  def generate_response(content:, use_rag: true)
+  def generate_response(content:, use_rag: true, debug_prompt: false)
     # Check if bot is accessible
     raise "Bot is not available" unless chatbot_accessible?
 
@@ -23,6 +24,7 @@ class ChatService
 
     # Build messages array for AI
     messages = build_messages_array(content, use_rag: use_rag)
+    debug_prompt_text = debug_prompt ? format_debug_prompt(messages) : nil
 
     # Generate AI response
     response = provider.generate(messages: messages, settings: model_settings)
@@ -45,7 +47,8 @@ class ChatService
       content: response[:content],
       usage: usage,
       user_message: user_message,
-      assistant_message: assistant_message
+      assistant_message: assistant_message,
+      debug_prompt: debug_prompt_text
     }
   rescue StandardError => e
     Rails.logger.error("Chat generation failed: #{e.message}")
@@ -56,9 +59,10 @@ class ChatService
   # Stream a response for a user message
   # @param content [String] User message content
   # @param use_rag [Boolean] Whether to use RAG for context
+  # @param debug_prompt [Boolean] Whether to include prompt debug output
   # @yield [String] Each chunk of the response
   # @return [Hash] { content:, usage: }
-  def stream_response(content:, use_rag: true, &)
+  def stream_response(content:, use_rag: true, debug_prompt: false, &)
     raise "Bot is not available" unless chatbot_accessible?
 
     # Create user message
@@ -66,6 +70,7 @@ class ChatService
 
     # Build messages array
     messages = build_messages_array(content, use_rag: use_rag)
+    debug_prompt_text = debug_prompt ? format_debug_prompt(messages) : nil
 
     # Stream AI response
     response = provider.stream(messages: messages, settings: model_settings, &)
@@ -88,7 +93,8 @@ class ChatService
       content: response[:content],
       usage: usage,
       user_message: user_message,
-      assistant_message: assistant_message
+      assistant_message: assistant_message,
+      debug_prompt: debug_prompt_text
     }
   rescue StandardError => e
     Rails.logger.error("Chat streaming failed: #{e.message}")
@@ -153,9 +159,15 @@ class ChatService
 
   def build_rag_context(query)
     chunks = rag_service.retrieve(query, limit: 5)
-    return nil if chunks.empty?
+    return rag_service.build_document_fallback_context(limit: 3) if chunks.empty?
 
     rag_service.build_context(chunks)
+  end
+
+  def format_debug_prompt(messages)
+    messages.map.with_index(1) do |msg, index|
+      "#{index}. [#{msg[:role]}]\n#{msg[:content]}"
+    end.join("\n\n")
   end
 
   def create_message(role:, content:, token_count: 0)

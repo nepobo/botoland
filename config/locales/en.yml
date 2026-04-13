@@ -29,6 +29,10 @@
 
 en:
   hello: "Hello world"
+
+  test_chat:
+    debug_prompt_title: "Prompt sent to model"
+    debug_prompt_hint: "Debug view of the final prompt, including RAG context from the knowledge base."
   
   common:
     back: "Back"

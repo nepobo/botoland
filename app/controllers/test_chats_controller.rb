@@ -29,7 +29,7 @@ class TestChatsController < ApplicationController
 
   def send_message
     content = params[:content]
-    use_rag = params[:use_rag] != "false"
+    use_rag = params[:use_rag] == "1"
 
     if content.blank?
       respond_to do |format|
@@ -45,11 +45,12 @@ class TestChatsController < ApplicationController
     chat_service = ChatService.new(chatbot: @chatbot, conversation: @conversation)
 
     begin
-      result = chat_service.generate_response(content: content, use_rag: use_rag)
+      result = chat_service.generate_response(content: content, use_rag: use_rag, debug_prompt: use_rag)
 
       @user_message = result[:user_message]
       @assistant_message = result[:assistant_message]
       @usage = result[:usage]
+      @debug_prompt = use_rag ? result[:debug_prompt] : nil
 
       respond_to do |format|
         format.turbo_stream
@@ -89,7 +90,7 @@ class TestChatsController < ApplicationController
 
   def stream_message
     content = params[:content]
-    use_rag = params[:use_rag] != "false"
+    use_rag = params[:use_rag] == "1"
 
     return render json: { error: "Message cannot be empty" }, status: :unprocessable_content if content.blank?
 
@@ -102,7 +103,7 @@ class TestChatsController < ApplicationController
     begin
       sse = SSE.new(response.stream, event: "message")
 
-      result = chat_service.stream_response(content: content, use_rag: use_rag) do |chunk|
+      result = chat_service.stream_response(content: content, use_rag: use_rag, debug_prompt: use_rag) do |chunk|
         sse.write({ chunk: chunk }, event: "chunk")
       end
 
