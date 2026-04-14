@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // then use data-max-chat-lookup-target on the input field and button.
 export default class extends Controller {
   static targets = ["input", "button", "results", "status"]
-  static values  = { url: String }
+  static values = { url: String }
 
   async lookup(event) {
     event.preventDefault()
@@ -37,7 +37,7 @@ export default class extends Controller {
 
   select(event) {
     const chatId = event.currentTarget.dataset.chatId
-    const title  = event.currentTarget.dataset.chatTitle
+    const title = event.currentTarget.dataset.chatTitle
     this.inputTarget.value = chatId
     this.clearResults()
     this.showStatus("selected", title, chatId)
@@ -82,13 +82,13 @@ export default class extends Controller {
     chats.forEach(chat => {
       const row = document.createElement("button")
       row.type = "button"
-      row.dataset.chatId    = chat.chat_id
+      row.dataset.chatId = chat.chat_id
       row.dataset.chatTitle = chat.title
-      row.dataset.action    = "click->max-chat-lookup#select"
+      row.dataset.action = "click->max-chat-lookup#select"
 
       const typeTag = typeLabel[chat.type] || chat.type || ""
-      const count   = chat.participants_count ? ` · ${chat.participants_count} участн.` : ""
-      const status  = chat.status !== "active" ? ` ⚠️ ${chat.status}` : ""
+      const count = chat.participants_count ? ` · ${chat.participants_count} участн.` : ""
+      const status = chat.status !== "active" ? ` ⚠️ ${chat.status}` : ""
 
       row.className = "w-full text-left px-4 py-3 hover:bg-gray-600 border-b border-gray-700 last:border-0 transition"
       row.innerHTML = `

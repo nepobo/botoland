@@ -16,9 +16,9 @@ section.space-y-8
       p.text-sm.text-gray-600 = t("admin.stats.total_chatbots")
       p.mt-2.text-3xl.font-semibold.text-gray-900 = @chatbots_count
     .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
-      p.text-sm.text-gray-600 = t("admin.ai_agents.title")
+      p.text-sm.text-gray-600 = t("admin.ai_providers.title")
       p.mt-2.text-3xl.font-semibold.text-gray-900 = @ai_agent_connections_count
-      = link_to t("admin.ai_agents.manage"), admin_ai_agent_connections_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
+      = link_to t("admin.ai_providers.manage"), admin_ai_agent_connections_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
 
   section.rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
     h3.text-lg.font-semibold.text-gray-900 = t("admin.recent_audit_logs")

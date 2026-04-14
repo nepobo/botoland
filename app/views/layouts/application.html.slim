@@ -37,7 +37,7 @@ html
                 - logs_link_classes = current_page?(admin_channel_message_logs_path) ? "px-2.5 py-1.5 rounded-md border border-indigo-300 bg-indigo-50 text-xs font-medium text-indigo-700" : "px-2.5 py-1.5 rounded-md border border-gray-300 bg-white text-xs text-gray-700 hover:bg-gray-50"
                 = link_to t("admin.manage_users"), admin_users_path, class: users_link_classes
                 = link_to t("admin.manage_workspaces"), admin_workspaces_path, class: workspaces_link_classes
-                = link_to t("admin.ai_agents.title"), admin_ai_agent_connections_path, class: agents_link_classes
+                = link_to t("admin.ai_providers.title"), admin_ai_agent_connections_path, class: agents_link_classes
                 = link_to t("admin.channel_logs.title"), admin_channel_message_logs_path, class: logs_link_classes
             details.relative
               summary.list-none.cursor-pointer.rounded-md.border.border-gray-300.px-3.py-2.text-gray-700.hover:bg-gray-50

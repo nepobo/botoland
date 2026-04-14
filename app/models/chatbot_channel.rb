@@ -363,7 +363,7 @@ class ChatbotChannel < ApplicationRecord
     req["Content-Type"] = "application/json"
     req.body = {
       url: webhook_url,
-      update_types: ["message_created", "bot_started"],
+      update_types: %w[message_created bot_started],
       secret: settings["api_key"]
     }.to_json
 

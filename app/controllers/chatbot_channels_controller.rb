@@ -164,14 +164,10 @@ class ChatbotChannelsController < ApplicationController
   # Proxies GET /chats from the Max API and returns matching chats as JSON.
   # Used by the edit form to resolve a channel name/title to its numeric chat_id.
   def lookup_max_chats
-    unless @channel.maxim?
-      return render json: { error: "Not a Max channel" }, status: :unprocessable_entity
-    end
+    return render json: { error: "Not a Max channel" }, status: :unprocessable_content unless @channel.maxim?
 
     api_key = @channel.settings["api_key"]
-    if api_key.blank?
-      return render json: { error: "API key not configured" }, status: :unprocessable_entity
-    end
+    return render json: { error: "API key not configured" }, status: :unprocessable_content if api_key.blank?
 
     require "net/http"
     require "json"
@@ -208,9 +204,9 @@ class ChatbotChannelsController < ApplicationController
     formatted = chats.map do |c|
       {
         chat_id: c["chat_id"],
-        title:   c["title"].presence || "(no title)",
-        type:    c["type"],
-        status:  c["status"],
+        title: c["title"].presence || "(no title)",
+        type: c["type"],
+        status: c["status"],
         participants_count: c["participants_count"],
         is_public: c["is_public"]
       }

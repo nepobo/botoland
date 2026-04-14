@@ -38,7 +38,7 @@ module Admin
       return render_invalid_settings(:new) if @invalid_settings_json
 
       if @connection.save
-        redirect_to admin_ai_agent_connections_path, notice: t("admin.ai_agents.create_success")
+        redirect_to admin_ai_agent_connections_path, notice: t("admin.ai_providers.create_success")
       else
         render :new, status: :unprocessable_content
       end
@@ -51,7 +51,7 @@ module Admin
       return render_invalid_settings(:edit) if @invalid_settings_json
 
       if @connection.save
-        redirect_to admin_ai_agent_connections_path, notice: t("admin.ai_agents.update_success")
+        redirect_to admin_ai_agent_connections_path, notice: t("admin.ai_providers.update_success")
       else
         render :edit, status: :unprocessable_content
       end
@@ -62,16 +62,16 @@ module Admin
 
       if result[:ok]
         redirect_to admin_ai_agent_connections_path,
-                    notice: t("admin.ai_agents.test_success", message: result[:message])
+                    notice: t("admin.ai_providers.test_success", message: result[:message])
       else
-        redirect_to admin_ai_agent_connections_path, alert: t("admin.ai_agents.test_failed", error: result[:message])
+        redirect_to admin_ai_agent_connections_path, alert: t("admin.ai_providers.test_failed", error: result[:message])
       end
     end
 
     def toggle_block
       @connection.update!(blocked: !@connection.blocked?)
 
-      notice_key = @connection.blocked? ? "admin.ai_agents.blocked" : "admin.ai_agents.unblocked"
+      notice_key = @connection.blocked? ? "admin.ai_providers.blocked" : "admin.ai_providers.unblocked"
       redirect_to admin_ai_agent_connections_path, notice: t(notice_key, name: @connection.name)
     end
 
@@ -98,7 +98,7 @@ module Admin
     end
 
     def render_invalid_settings(template)
-      @connection.errors.add(:settings, t("admin.ai_agents.invalid_settings_json"))
+      @connection.errors.add(:settings, t("admin.ai_providers.invalid_settings_json"))
       render template, status: :unprocessable_content
     end
 

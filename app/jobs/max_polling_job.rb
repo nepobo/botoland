@@ -7,15 +7,15 @@ class MaxPollingJob < ApplicationJob
   MAX_API_BASE = "https://platform-api.max.ru"
 
   def perform
-    Rails.logger.debug "[MaxPollingJob] Starting poll at #{Time.current}"
+    Rails.logger.debug { "[MaxPollingJob] Starting poll at #{Time.current}" }
     active_channels = ChatbotChannel.maxim_polling
-    Rails.logger.debug "[MaxPollingJob] Found #{active_channels.count} active Max polling channels"
+    Rails.logger.debug { "[MaxPollingJob] Found #{active_channels.count} active Max polling channels" }
 
     active_channels.find_each do |channel|
       poll_updates_for_channel(channel)
     end
 
-    Rails.logger.debug "[MaxPollingJob] Polling cycle completed at #{Time.current}"
+    Rails.logger.debug { "[MaxPollingJob] Polling cycle completed at #{Time.current}" }
   end
 
   private
@@ -46,7 +46,7 @@ class MaxPollingJob < ApplicationJob
     http.use_ssl = true
     http.read_timeout = 20
 
-    Rails.logger.debug "[MaxPollingJob] Polling channel #{channel.id} (#{channel.name}), marker=#{marker.inspect}"
+    Rails.logger.debug { "[MaxPollingJob] Polling channel #{channel.id} (#{channel.name}), marker=#{marker.inspect}" }
 
     response = http.request(req)
     result = JSON.parse(response.body)
@@ -54,7 +54,7 @@ class MaxPollingJob < ApplicationJob
     updates = result["updates"] || []
     new_marker = result["marker"]
 
-    Rails.logger.debug "[MaxPollingJob] Channel #{channel.id}: #{updates.count} update(s)"
+    Rails.logger.debug { "[MaxPollingJob] Channel #{channel.id}: #{updates.count} update(s)" }
 
     updates.each do |update|
       process_update(channel, update) if update["update_type"] == "message_created"
@@ -128,7 +128,7 @@ class MaxPollingJob < ApplicationJob
       metadata: { message_mid: message_mid }
     )
 
-    Rails.logger.debug "[MaxPollingJob] Processed message #{message_mid} for conversation #{conversation.id}"
+    Rails.logger.debug { "[MaxPollingJob] Processed message #{message_mid} for conversation #{conversation.id}" }
   rescue StandardError => e
     Rails.logger.error "[MaxPollingJob] Error processing update for channel #{channel.id}: #{e.message}"
   end
