@@ -19,3 +19,7 @@ development:
     class: TelegramPollingJob
     queue: default
     schedule: every 2 seconds
+  max_polling:
+    class: MaxPollingJob
+    queue: default
+    schedule: every 2 seconds

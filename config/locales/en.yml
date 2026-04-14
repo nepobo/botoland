@@ -117,6 +117,34 @@ en:
     fields:
       outbound_channel_name: "Outbound Channel (to)"
       inbound_channel_name: "Inbound Channel (from)"
+
+    connection_modes:
+      webhook: "Webhook (Production)"
+      polling: "Polling (Development)"
+
+    telegram:
+      bot_token: "Bot Token"
+      bot_token_hint: "Get your token from @BotFather in Telegram"
+      connection_mode: "Connection Mode"
+      connection_mode_hint: "Webhook for production (requires HTTPS), Polling for development (checks every 2 seconds)"
+
+    max:
+      api_key: "API Key"
+      api_key_hint: "API key for Max Messenger"
+      bot_name: "Bot Name"
+      bot_name_hint: "Bot username in Max Messenger"
+      connection_mode: "Connection Mode"
+      connection_mode_hint: "Webhook for production (requires HTTPS), Polling for development (checks every 2 seconds)"
+      chat_id_hint: "Numeric user_id in Max (e.g. 182908292468). Usernames are not supported."
+      user_id_hint_title: "⚠️ Max Messenger: numeric user_id required"
+      user_id_hint_body: "Max API only accepts a numeric user ID (e.g. 182908292468), not usernames (@username). Send a message to the bot first — the user's ID will appear in the conversations list below."
+      user_id_from_conversation: "ID from latest conversation"
+      find_chat_id: "Find chat_id"
+      outbound_channel_name_hint: "Numeric chat_id of the chat/channel the bot sends outbound messages to. Click 🔍 to search by name."
+      inbound_channel_name_hint: "Numeric chat_id of the chat/channel the bot receives inbound messages from. Click 🔍 to search by name."
+      target_type_label: "Recipient type"
+      target_user: "👤 User (user_id — direct message)"
+      target_chat: "💬 Chat / Channel (chat_id — group chat or channel)"
       
   documents:
     title: "Knowledge Base Documents"

@@ -16,11 +16,10 @@ class ChatbotChannel < ApplicationRecord
   scope :available, -> { where(status: %i[draft active]) }
   scope :operational, -> { where(status: :active) }
   scope :telegram_polling, -> { where(provider: :telegram, connection_mode: :polling, status: :active) }
+  scope :maxim_polling, -> { where(provider: :maxim, connection_mode: :polling, status: :active) }
 
-  # Activate the channel (make it operational)
+  # Activate (or unblock) the channel
   def activate!
-    return false if blocked?
-
     update(status: :active)
   end
 
@@ -36,7 +35,7 @@ class ChatbotChannel < ApplicationRecord
 
   # Check if polling is available for this provider
   def polling_available?
-    telegram?
+    telegram? || maxim?
   end
 
   # Test connection to the messaging platform
@@ -64,8 +63,9 @@ class ChatbotChannel < ApplicationRecord
   # Send a message from the bot to a specific user/chat
   # @param chat_id [String] User or chat ID to send message to
   # @param text [String] Message text to send
+  # @param target_type [Symbol] :user (direct message) or :chat (group chat/channel)
   # @return [Hash] { success: Boolean, message: String, details: Hash }
-  def send_message(chat_id:, text:)
+  def send_message(chat_id:, text:, target_type: :user)
     return { success: false, message: "Channel is not active" } unless active?
     return { success: false, message: "Message text cannot be blank" } if text.blank?
     return { success: false, message: "Chat ID cannot be blank" } if chat_id.blank?
@@ -76,7 +76,7 @@ class ChatbotChannel < ApplicationRecord
     when "vk"
       send_vk_message(chat_id: chat_id, text: text)
     when "maxim"
-      send_maxim_message(chat_id: chat_id, text: text)
+      send_maxim_message(chat_id: chat_id, text: text, target_type: target_type)
     else
       { success: false, message: "Unknown provider: #{provider}" }
     end
@@ -96,10 +96,10 @@ class ChatbotChannel < ApplicationRecord
   end
 
   def validate_connection_mode_for_provider
-    # Only Telegram supports polling mode
-    return unless polling? && !telegram?
+    # Only Telegram and Max support polling mode
+    return unless polling? && !telegram? && !maxim?
 
-    errors.add(:connection_mode, "polling mode is only available for Telegram")
+    errors.add(:connection_mode, "polling mode is only available for Telegram and Max")
   end
 
   def validate_telegram_settings
@@ -193,20 +193,40 @@ class ChatbotChannel < ApplicationRecord
     { success: false, message: "Connection error: #{e.message}" }
   end
 
-  # Test Max messenger connection
+  # Test Max messenger connection via GET /me
   def test_maxim_connection
     return { success: false, message: "API key not configured" } if settings["api_key"].blank?
 
-    # Placeholder for Max messenger API test - update with actual API endpoint when available
-    update_columns(
-      last_delivery_status: "connected",
-      last_inbound_at: Time.current
-    )
-    {
-      success: true,
-      message: "Max messenger configured (test endpoint not yet implemented)",
-      bot_info: {}
-    }
+    require "net/http"
+    require "json"
+
+    uri = URI("https://platform-api.max.ru/me")
+    req = Net::HTTP::Get.new(uri)
+    req["Authorization"] = settings["api_key"]
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    response = http.request(req)
+    result = JSON.parse(response.body)
+
+    if result["user_id"]
+      bot_username = result["username"]
+      bot_name = result["first_name"] || result["name"]
+      update_columns(
+        external_identifier: bot_username,
+        last_delivery_status: "connected",
+        last_inbound_at: Time.current
+      )
+      {
+        success: true,
+        message: "Successfully connected to @#{bot_username}",
+        bot_info: { username: bot_username, name: bot_name }
+      }
+    else
+      error_msg = result["message"] || "Connection failed"
+      update_columns(last_outbound_error: error_msg)
+      { success: false, message: error_msg }
+    end
   rescue StandardError => e
     update_columns(last_outbound_error: e.message)
     { success: false, message: "Connection error: #{e.message}" }
@@ -284,21 +304,106 @@ class ChatbotChannel < ApplicationRecord
   end
 
   # Send message via Max Messenger API
-  def send_maxim_message(chat_id:, text:)
+  # For direct user messages: POST /messages?user_id=<id>
+  # For group chats/channels:  POST /messages?chat_id=<id>
+  def send_maxim_message(chat_id:, text:, target_type: :user)
     return { success: false, message: "API key not configured" } if settings["api_key"].blank?
 
-    # Placeholder for Max messenger send API - update with actual endpoint when available
-    update_columns(
-      last_delivery_status: "delivered",
-      last_delivery_at: Time.current
-    )
-    {
-      success: true,
-      message: "Message queued (Max Messenger send endpoint not yet implemented)",
-      details: { chat_id: chat_id, text: text }
-    }
+    require "net/http"
+    require "json"
+
+    uri = URI("https://platform-api.max.ru/messages")
+    # Use chat_id param for group chats/channels, user_id param for direct user messages
+    param_name = target_type == :chat ? :chat_id : :user_id
+    uri.query = URI.encode_www_form(param_name => chat_id)
+
+    req = Net::HTTP::Post.new(uri)
+    req["Authorization"] = settings["api_key"]
+    req["Content-Type"] = "application/json"
+    req.body = { text: text }.to_json
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    response = http.request(req)
+    result = JSON.parse(response.body)
+
+    if response.code.to_i == 200 && result["message"]
+      update_columns(
+        last_delivery_status: "delivered",
+        last_delivery_at: Time.current
+      )
+      {
+        success: true,
+        message: "Message sent successfully",
+        details: result["message"]
+      }
+    else
+      error_msg = result["message"] || result["error"] || "Failed to send message (HTTP #{response.code})"
+      error_detail = "HTTP #{response.code}: #{response.body.truncate(300)}"
+      update_columns(last_outbound_error: error_detail)
+      { success: false, message: "#{error_msg} — #{error_detail}" }
+    end
   rescue StandardError => e
     update_columns(last_outbound_error: e.message)
     { success: false, message: "Error sending message: #{e.message}" }
+  end
+
+  # Register webhook subscription with Max API
+  # @param webhook_url [String] HTTPS URL to receive webhook events
+  # @return [Hash] { success: Boolean, message: String }
+  def register_maxim_webhook(webhook_url)
+    return { success: false, message: "API key not configured" } if settings["api_key"].blank?
+
+    require "net/http"
+    require "json"
+
+    uri = URI("https://platform-api.max.ru/subscriptions")
+    req = Net::HTTP::Post.new(uri)
+    req["Authorization"] = settings["api_key"]
+    req["Content-Type"] = "application/json"
+    req.body = {
+      url: webhook_url,
+      update_types: ["message_created", "bot_started"],
+      secret: settings["api_key"]
+    }.to_json
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    response = http.request(req)
+    result = JSON.parse(response.body)
+
+    if result["success"]
+      { success: true, message: "Webhook registered successfully" }
+    else
+      { success: false, message: result["message"] || "Failed to register webhook" }
+    end
+  rescue StandardError => e
+    { success: false, message: "Error registering webhook: #{e.message}" }
+  end
+
+  # Delete webhook subscription from Max API (switch to polling or deactivation)
+  # @return [Hash] { success: Boolean, message: String }
+  def delete_maxim_webhook
+    return { success: false, message: "API key not configured" } if settings["api_key"].blank?
+
+    require "net/http"
+    require "json"
+
+    uri = URI("https://platform-api.max.ru/subscriptions")
+    req = Net::HTTP::Delete.new(uri)
+    req["Authorization"] = settings["api_key"]
+
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+    response = http.request(req)
+    result = JSON.parse(response.body)
+
+    if result["success"]
+      { success: true, message: "Webhook deleted successfully" }
+    else
+      { success: false, message: result["message"] || "Failed to delete webhook" }
+    end
+  rescue StandardError => e
+    { success: false, message: "Error deleting webhook: #{e.message}" }
   end
 end

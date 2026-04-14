@@ -265,6 +265,20 @@ ru:
     max:
       api_key: "API ключ"
       api_key_hint: "API ключ для Max Messenger"
+      bot_name: "Имя бота"
+      bot_name_hint: "Имя (username) вашего бота в Max Messenger"
+      connection_mode: "Режим подключения"
+      connection_mode_hint: "Webhook для production (требует HTTPS), Polling для development (опрос каждые 2 секунды)"
+      chat_id_hint: "Числовой user_id пользователя в Max (например: 182908292468). Имена пользователей не поддерживаются."
+      user_id_hint_title: "⚠️ Max Messenger: нужен числовой user_id"
+      user_id_hint_body: "Max API принимает только числовой ID пользователя (например: 182908292468), а не имена (@username). Напишите боту сообщение — его ID появится в списке разговоров ниже."
+      user_id_from_conversation: "ID из последнего разговора"
+      find_chat_id: "Найти chat_id"
+      outbound_channel_name_hint: "Числовой chat_id чата/канала, куда бот отправляет исходящие сообщения. Нажмите 🔍, чтобы найти по названию."
+      inbound_channel_name_hint: "Числовой chat_id чата/канала, откуда бот принимает входящие сообщения. Нажмите 🔍, чтобы найти по названию."
+      target_type_label: "Тип получателя"
+      target_user: "👤 Пользователь (user_id — личное сообщение)"
+      target_chat: "💬 Чат / Канал (chat_id — групповой чат или канал)"
       
     help:
       telegram:

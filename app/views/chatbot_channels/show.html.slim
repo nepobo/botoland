@@ -49,7 +49,7 @@
           - 'bg-red-600 text-white'
         span class="inline-block px-3 py-1 rounded #{status_class}"
           = t("channels.statuses.#{@channel.status}")
-      - if @channel.telegram?
+      - if @channel.telegram? || @channel.maxim?
         div
           p.text-sm.text-gray-400.mb-1 = t('channels.fields.connection_mode')
           span.inline-block.px-3.py-1.rounded.bg-blue-600.text-white
@@ -78,7 +78,7 @@
           p.text-white
             = time_ago_in_words(@channel.last_delivery_at)
             = ' ' + t('time.ago')
-      - if @channel.telegram? && @channel.polling? && @channel.last_poll_at
+      - if ((@channel.telegram? || @channel.maxim?) && @channel.polling?) && @channel.last_poll_at
         div
           p.text-sm.text-gray-400.mb-1 = t('channels.fields.last_poll')
           p.text-white
@@ -106,13 +106,48 @@
           = t('channels.sending_as')
           | : 
           span.text-white.font-semibold = @channel.name
+      - if @channel.maxim?
+        .mb-4.p-4.bg-blue-900_30.border.border-blue-700_50.rounded-lg
+          p.text-blue-200.text-sm
+            | Max API использует разные параметры в зависимости от типа получателя:
+            br
+            | &nbsp;• 
+            strong.text-white Пользователь (DM)
+            |  — числовой 
+            code.text-green-300 user_id
+            |  из списка разговоров ниже.
+            br
+            | &nbsp;• 
+            strong.text-white Чат / Канал
+            |  — числовой 
+            code.text-green-300 chat_id
+            |  из настроек канала (поле «Канал отправки»).
+          - first_conv = @recent_conversations.first
+          - if first_conv
+            p.text-blue-200.text-sm.mt-2
+              | Последний разговор: 
+              code.bg-gray-800.px-2.py-0.5.rounded.text-green-400 = first_conv.external_user_id
       = form_with url: send_message_workspace_chatbot_channel_path(@workspace, @chatbot, @channel), method: :post, class: "space-y-4" do |f|
+        - if @channel.maxim?
+          div
+            = label_tag :target_type, t('channels.max.target_type_label'), class: "block text-sm font-medium text-gray-300 mb-2"
+            .flex.gap-4
+              label.flex.items-center.gap-2.cursor-pointer
+                input.accent-blue-500 type="radio" name="target_type" value="user" checked="checked"
+                span.text-gray-300 = t('channels.max.target_user')
+              label.flex.items-center.gap-2.cursor-pointer
+                input.accent-blue-500 type="radio" name="target_type" value="chat"
+                span.text-gray-300 = t('channels.max.target_chat')
         div
           = label_tag :chat_id, t('channels.chat_id'), class: "block text-sm font-medium text-gray-300 mb-2"
-          = text_field_tag :chat_id, @channel.outbound_channel_name.presence || @channel.external_identifier, placeholder: t('channels.chat_id_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          p.mt-1.text-sm.text-gray-400 = t('channels.chat_id_hint')
-          - if @channel.outbound_channel_name.present?
-            p.mt-1.text-xs.text-gray-500 = t('channels.chat_id_prefilled_hint', channel: @channel.outbound_channel_name)
+          - prefill = @channel.maxim? ? (@recent_conversations.first&.external_user_id || @channel.outbound_channel_name.presence) : (@channel.outbound_channel_name.presence || @channel.external_identifier)
+          = text_field_tag :chat_id, prefill, placeholder: @channel.maxim? ? '123456789' : t('channels.chat_id_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          - if @channel.maxim?
+            p.mt-1.text-sm.text-gray-400 = t('channels.max.chat_id_hint')
+          - else
+            p.mt-1.text-sm.text-gray-400 = t('channels.chat_id_hint')
+            - if @channel.outbound_channel_name.present?
+              p.mt-1.text-xs.text-gray-500 = t('channels.chat_id_prefilled_hint', channel: @channel.outbound_channel_name)
         div
           = label_tag :message_text, t('channels.message_text'), class: "block text-sm font-medium text-gray-300 mb-2"
           = text_area_tag :message_text, '', rows: 3, placeholder: t('channels.message_text_placeholder'), class: "w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"

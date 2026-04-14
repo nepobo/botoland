@@ -38,6 +38,7 @@ Rails.application.routes.draw do
             post :activate
             post :block
             post :send_message
+            get  :lookup_max_chats
           end
         end
 

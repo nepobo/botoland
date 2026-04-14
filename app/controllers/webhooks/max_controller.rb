@@ -1,17 +1,21 @@
 # Handle incoming Max messenger webhook events
+# Max API sends updates with update_type field and message body structure:
+# { "update_type": "message_created", "message": { "sender": { "user_id": 123 },
+#   "body": { "mid": "mid.xxx", "text": "Hello" } } }
+# Authorization is verified via X-Max-Bot-Api-Secret header (registered secret = api_key setting)
 module Webhooks
   class MaxController < ApplicationController
     skip_before_action :verify_authenticity_token
     before_action :set_channel
-    before_action :verify_api_key
+    before_action :verify_webhook_secret
     before_action :verify_published_status
 
     # POST /webhooks/max/:id
     def create
-      event_type = params[:type]
+      update_type = params[:update_type]
 
-      case event_type
-      when "message"
+      case update_type
+      when "message_created"
         process_message
       else
         head :ok
@@ -25,13 +29,17 @@ module Webhooks
       @chatbot = @channel.chatbot
     end
 
-    def verify_api_key
-      api_key = @channel.settings["api_key"]
-      provided_key = request.headers["X-Max-API-Key"]
+    # Verify the X-Max-Bot-Api-Secret header matches the stored api_key.
+    # When registering the webhook via POST /subscriptions, we pass api_key as the secret.
+    def verify_webhook_secret
+      expected_secret = @channel.settings["api_key"]
+      provided_secret = request.headers["X-Max-Bot-Api-Secret"]
 
-      return if api_key == provided_key
+      # Allow requests without the header only when no api_key is configured (dev/test)
+      return if expected_secret.blank?
+      return if expected_secret == provided_secret
 
-      Rails.logger.warn "Max messenger API key mismatch for channel #{@channel.id}"
+      Rails.logger.warn "Max messenger webhook secret mismatch for channel #{@channel.id}"
       head :forbidden
       nil
     end
@@ -48,26 +56,29 @@ module Webhooks
       message_data = params[:message]
       return head :ok if message_data.blank?
 
+      # Extract fields from the real Max API message structure
+      message_mid = message_data.dig(:body, :mid)
+      external_user_id = message_data.dig(:sender, :user_id).to_s
+      message_text = message_data.dig(:body, :text)
+
       ChannelMessageAuditLogger.log(
         channel: @channel,
         action: "channel_message.max.webhook_received",
-        metadata: { max_message_id: message_data[:id] }
+        metadata: { max_message_mid: message_mid, external_user_id: external_user_id }
       )
 
-      # Deduplicate by message id
-      if processed_message?(message_data[:id])
+      # Deduplicate by message mid
+      if processed_message?(message_mid)
         ChannelMessageAuditLogger.log(
           channel: @channel,
           action: "channel_message.max.duplicate_ignored",
-          metadata: { max_message_id: message_data[:id] }
+          metadata: { max_message_mid: message_mid }
         )
         return head :ok
       end
 
-      external_user_id = message_data[:user_id].to_s
-      message_text = message_data[:text]
-
       return head :ok if message_text.blank?
+      return head :ok if external_user_id.blank?
 
       # Find or create conversation
       conversation = find_or_create_conversation(external_user_id)
@@ -77,7 +88,7 @@ module Webhooks
         action: "channel_message.max.incoming_message",
         conversation: conversation,
         metadata: {
-          max_message_id: message_data[:id],
+          max_message_mid: message_mid,
           message_text: message_text
         }
       )
@@ -86,14 +97,14 @@ module Webhooks
       ProcessMaxMessageJob.perform_later(
         conversation_id: conversation.id,
         message_text: message_text,
-        max_message_id: message_data[:id]
+        max_message_id: message_mid
       )
 
       ChannelMessageAuditLogger.log(
         channel: @channel,
         action: "channel_message.max.enqueued",
         conversation: conversation,
-        metadata: { max_message_id: message_data[:id] }
+        metadata: { max_message_mid: message_mid }
       )
 
       render json: { ok: true }
@@ -112,6 +123,8 @@ module Webhooks
     end
 
     def processed_message?(message_id)
+      return false if message_id.blank?
+
       cache_key = "max:message:#{@channel.id}:#{message_id}"
 
       if Rails.cache.exist?(cache_key)
