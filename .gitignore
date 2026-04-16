@@ -40,3 +40,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/credentials/*.key
 
+# Ignore Kamal deployment secrets.
+/.kamal/secrets
+
