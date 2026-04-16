@@ -3,13 +3,14 @@
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 
 Rails.logger.debug "🌱 Seeding database..."
+default_password = ENV.fetch("SEED_DEFAULT_PASSWORD", "password123")
 
 # Create platform admin user
 admin = User.find_or_initialize_by(email: "admin@botoland.example") do |u|
   u.first_name = "Platform"
   u.last_name = "Administrator"
-  u.password = "password123"
-  u.password_confirmation = "password123"
+  u.password = default_password
+  u.password_confirmation = default_password
   u.platform_admin = true
   u.confirmed_at = Time.current
 end
@@ -21,14 +22,15 @@ else
   Rails.logger.debug { "ℹ️  Platform admin already exists: #{admin.email}" }
 end
 
-# Create demo workspace and bot (development/test only)
-unless Rails.env.production?
+if Rails.env.production?
+  Rails.logger.debug "✅ Production seed completed: admin user only"
+else
   # Demo regular user
   demo_user = User.find_or_initialize_by(email: "demo@botoland.example") do |u|
     u.first_name = "Demo"
     u.last_name = "User"
-    u.password = "password123"
-    u.password_confirmation = "password123"
+    u.password = default_password
+    u.password_confirmation = default_password
     u.confirmed_at = Time.current
   end
 
@@ -43,8 +45,8 @@ unless Rails.env.production?
   alice = User.find_or_initialize_by(email: "alice@example.com") do |u|
     u.first_name = "Alice"
     u.last_name = "Johnson"
-    u.password = "password123"
-    u.password_confirmation = "password123"
+    u.password = default_password
+    u.password_confirmation = default_password
     u.confirmed_at = Time.current
   end
   alice.save! if alice.new_record?
@@ -53,8 +55,8 @@ unless Rails.env.production?
   bob = User.find_or_initialize_by(email: "bob@example.com") do |u|
     u.first_name = "Bob"
     u.last_name = "Smith"
-    u.password = "password123"
-    u.password_confirmation = "password123"
+    u.password = default_password
+    u.password_confirmation = default_password
     u.confirmed_at = Time.current
   end
   bob.save! if bob.new_record?
@@ -63,8 +65,8 @@ unless Rails.env.production?
   carol = User.find_or_initialize_by(email: "carol@example.com") do |u|
     u.first_name = "Carol"
     u.last_name = "Williams"
-    u.password = "password123"
-    u.password_confirmation = "password123"
+    u.password = default_password
+    u.password_confirmation = default_password
     u.confirmed_at = Time.current
   end
   carol.save! if carol.new_record?
@@ -73,8 +75,8 @@ unless Rails.env.production?
   david = User.find_or_initialize_by(email: "david@example.com") do |u|
     u.first_name = "David"
     u.last_name = "Brown"
-    u.password = "password123"
-    u.password_confirmation = "password123"
+    u.password = default_password
+    u.password_confirmation = default_password
     u.confirmed_at = Time.current
   end
   david.save! if david.new_record?
@@ -240,12 +242,12 @@ unless Rails.env.production?
   ) do |channel|
     channel.name = "Development Telegram Bot"
     channel.status = :draft
-    channel.connection_mode = :polling  # Use polling for development
+    channel.connection_mode = :polling # Use polling for development
     channel.settings = {
-      'bot_token' => 'DEMO_TELEGRAM_TOKEN_REPLACE_ME'
+      "bot_token" => "DEMO_TELEGRAM_TOKEN_REPLACE_ME"
     }
   end
-  
+
   if telegram_channel.new_record?
     telegram_channel.save!
     Rails.logger.debug "✅ Created Telegram test channel (draft, polling mode)"
@@ -260,9 +262,9 @@ unless Rails.env.production?
     channel.status = :active
     channel.external_identifier = "group_12345"
     channel.settings = {
-      'access_token' => 'DEMO_VK_TOKEN_REPLACE_ME',
-      'secret_key' => 'demo_secret_key',
-      'confirmation_code' => 'demo_code'
+      "access_token" => "DEMO_VK_TOKEN_REPLACE_ME",
+      "secret_key" => "demo_secret_key",
+      "confirmation_code" => "demo_code"
     }
   end
 
@@ -279,7 +281,7 @@ unless Rails.env.production?
     channel.name = "Max Messenger Support"
     channel.status = :blocked
     channel.settings = {
-      'api_key' => 'DEMO_MAX_API_KEY_REPLACE_ME'
+      "api_key" => "DEMO_MAX_API_KEY_REPLACE_ME"
     }
   end
 
@@ -294,11 +296,11 @@ Rails.logger.debug ""
 Rails.logger.debug "=" * 60
 Rails.logger.debug "Platform Admin credentials:"
 Rails.logger.debug "  Email:    admin@botoland.example"
-Rails.logger.debug "  Password: password123"
+Rails.logger.debug { "  Password: #{default_password}" }
 
 unless Rails.env.production?
   Rails.logger.debug ""
-  Rails.logger.debug "Test User Credentials (all passwords: password123):"
+  Rails.logger.debug { "Test User Credentials (all passwords: #{default_password}):" }
   Rails.logger.debug "-" * 60
   Rails.logger.debug "Demo User (Workspace Owner):"
   Rails.logger.debug "  Email:    demo@botoland.example"

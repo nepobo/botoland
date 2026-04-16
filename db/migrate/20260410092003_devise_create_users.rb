@@ -6,6 +6,7 @@ class DeviseCreateUsers < ActiveRecord::Migration[8.1]
       t.string :first_name
       t.string :last_name
       t.boolean :platform_admin, null: false, default: false
+      t.string :preferred_locale, null: false, default: "ru"
 
       ## Database authenticatable
       t.string :email,              null: false, default: ""

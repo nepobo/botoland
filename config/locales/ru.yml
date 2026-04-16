@@ -61,9 +61,21 @@ ru:
 
   user_settings:
     title: "Настройки пользователя"
-    subtitle: "Настройте параметры интерфейса по умолчанию."
+    subtitle: "Управляйте профилем, паролем и параметрами интерфейса."
+    profile_title: "Профиль"
+    profile_hint: "Обновите отображаемые данные вашей учетной записи."
+    first_name: "Имя"
+    last_name: "Фамилия"
+    email: "Email"
+    interface_title: "Интерфейс"
     interface_language: "Язык интерфейса по умолчанию"
     interface_language_hint: "Выбранный язык будет автоматически использоваться на следующих страницах."
+    password_title: "Смена пароля"
+    password_hint: "Оставьте поля пароля пустыми, если не хотите его менять."
+    current_password: "Текущий пароль"
+    current_password_hint: "Нужен только для смены пароля."
+    new_password: "Новый пароль"
+    new_password_confirmation: "Подтвердите новый пароль"
     updated: "Настройки успешно обновлены."
 
   errors:

@@ -22,15 +22,15 @@ html
     = javascript_importmap_tags
   body.min-h-screen.bg-gray-50.text-gray-900
     header.border-b.border-gray-200.bg-white.shadow-sm
-      .flex.w-full.items-center.justify-between.px-6.py-4
+      .flex.w-full.flex-wrap.items-center.justify-between.gap-4.px-6.py-4
         - brand_path = (user_signed_in? && current_user.platform_admin?) ? admin_root_path : root_path
         = link_to brand_path, class: "block rounded-md px-1 py-1 hover:bg-gray-50" do
           h1.text-lg.font-semibold.tracking-tight.text-gray-900 = t("app.name")
           p.text-sm.text-gray-600 = t("app.tagline")
-        .flex.items-center.gap-3.text-sm
+        .flex.flex-wrap.items-center.justify-end.gap-2.text-sm
           - if user_signed_in?
             - if current_user.platform_admin?
-              .flex.items-center.gap-1.whitespace-nowrap
+              .flex.flex-wrap.items-center.justify-end.gap-1
                 - users_link_classes = current_page?(admin_users_path) ? "px-2.5 py-1.5 rounded-md border border-indigo-300 bg-indigo-50 text-xs font-medium text-indigo-700" : "px-2.5 py-1.5 rounded-md border border-gray-300 bg-white text-xs text-gray-700 hover:bg-gray-50"
                 - workspaces_link_classes = current_page?(admin_workspaces_path) ? "px-2.5 py-1.5 rounded-md border border-indigo-300 bg-indigo-50 text-xs font-medium text-indigo-700" : "px-2.5 py-1.5 rounded-md border border-gray-300 bg-white text-xs text-gray-700 hover:bg-gray-50"
                 - agents_link_classes = current_page?(admin_ai_agent_connections_path) ? "px-2.5 py-1.5 rounded-md border border-indigo-300 bg-indigo-50 text-xs font-medium text-indigo-700" : "px-2.5 py-1.5 rounded-md border border-gray-300 bg-white text-xs text-gray-700 hover:bg-gray-50"
@@ -40,13 +40,23 @@ html
                 = link_to t("admin.ai_providers.title"), admin_ai_agent_connections_path, class: agents_link_classes
                 = link_to t("admin.channel_logs.title"), admin_channel_message_logs_path, class: logs_link_classes
             details.relative
-              summary.list-none.cursor-pointer.rounded-md.border.border-gray-300.px-3.py-2.text-gray-700.hover:bg-gray-50
-                = current_user.display_name
-              .absolute.right-0.mt-2.w-56.rounded-md.border.border-gray-200.bg-white.shadow-lg.py-1.z-20
-                = link_to t("navigation.settings"), edit_settings_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              summary.list-none.inline-flex.cursor-pointer.items-center.gap-2.rounded-md.border.border-gray-300.bg-white.px-3.py-2.text-gray-700.shadow-sm.hover:bg-gray-50
+                span.inline-flex.h-8.w-8.items-center.justify-center.rounded-full.bg-indigo-100.text-indigo-700
+                  svg.h-4.w-4 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317a1.724 1.724 0 013.35 0 1.724 1.724 0 002.573 1.066 1.724 1.724 0 012.36.632 1.724 1.724 0 01-.758 2.341 1.724 1.724 0 000 3.288 1.724 1.724 0 01.758 2.341 1.724 1.724 0 01-2.36.632 1.724 1.724 0 00-2.573 1.066 1.724 1.724 0 01-3.35 0 1.724 1.724 0 00-2.573-1.066 1.724 1.724 0 01-2.36-.632 1.724 1.724 0 01.758-2.341 1.724 1.724 0 000-3.288 1.724 1.724 0 01-.758-2.341 1.724 1.724 0 012.36-.632 1.724 1.724 0 002.573-1.066z"
+                    path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15.75A3.75 3.75 0 1012 8.25a3.75 3.75 0 000 7.5z"
+                span.hidden.max-w-32.truncate.sm:block = current_user.display_name
+                svg.h-4.w-4.text-gray-400 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"
+              .absolute.right-0.z-20.mt-2.w-56.overflow-hidden.rounded-md.border.border-gray-200.bg-white.py-1.shadow-lg
+                = link_to edit_settings_path, class: "flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do
+                  svg.h-4.w-4 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317a1.724 1.724 0 013.35 0 1.724 1.724 0 002.573 1.066 1.724 1.724 0 012.36.632 1.724 1.724 0 01-.758 2.341 1.724 1.724 0 000 3.288 1.724 1.724 0 01.758 2.341 1.724 1.724 0 01-2.36.632 1.724 1.724 0 00-2.573 1.066 1.724 1.724 0 01-3.35 0 1.724 1.724 0 00-2.573-1.066 1.724 1.724 0 01-2.36-.632 1.724 1.724 0 01.758-2.341 1.724 1.724 0 000-3.288 1.724 1.724 0 01-.758-2.341 1.724 1.724 0 012.36-.632 1.724 1.724 0 002.573-1.066z"
+                    path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15.75A3.75 3.75 0 1012 8.25a3.75 3.75 0 000 7.5z"
+                  span = t("navigation.settings")
                 - if current_user.platform_admin?
                   = link_to t("navigation.admin"), admin_root_path, class: "block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                = button_to t("navigation.logout"), destroy_user_session_path, method: :delete, form_class: "w-full", class: "w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 bg-transparent border-0"
+                = button_to t("navigation.logout"), destroy_user_session_path, method: :delete, form_class: "w-full", class: "w-full border-0 bg-transparent px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
           - else
             = link_to t("navigation.sign_in"), new_user_session_path, class: "rounded-md border border-gray-300 px-3 py-2 hover:bg-gray-50"
             = link_to t("navigation.create_account"), new_user_registration_path, class: "rounded-md bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-700"

@@ -8,13 +8,12 @@ class EnablePgvectorAndCreateChatbotDocumentChunks < ActiveRecord::Migration[8.1
       t.text :content, null: false
       t.string :embedding_model
       t.integer :embedding_dimension
+      t.integer :token_count, null: false, default: 0
       t.column :embedding, "vector(1536)"
 
       t.timestamps
     end
 
     add_index :chatbot_document_chunks, [ :chatbot_document_id, :position ], unique: true, name: "idx_document_chunks_on_document_and_position"
-    add_foreign_key :ai_agents, :chatbot_versions, column: :active_version_id
-    add_foreign_key :ai_agents, :chatbot_versions, column: :published_version_id
   end
 end

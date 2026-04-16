@@ -9,6 +9,7 @@ class CreateAiAgents < ActiveRecord::Migration[8.1]
       t.string :ai_provider
       t.string :ai_model
       t.integer :logging_mode, null: false, default: 0
+      t.references :knowledge_base, foreign_key: false
       t.bigint :active_version_id
       t.bigint :published_version_id
 

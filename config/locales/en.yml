@@ -66,9 +66,21 @@ en:
 
   user_settings:
     title: "User settings"
-    subtitle: "Configure your default interface preferences."
+    subtitle: "Manage your profile, password, and interface preferences."
+    profile_title: "Profile"
+    profile_hint: "Update your display information and account preferences."
+    first_name: "First name"
+    last_name: "Last name"
+    email: "Email"
+    interface_title: "Interface"
     interface_language: "Default interface language"
     interface_language_hint: "The selected language will be used automatically on next pages."
+    password_title: "Change password"
+    password_hint: "Leave the password fields blank if you do not want to change it."
+    current_password: "Current password"
+    current_password_hint: "Required only when changing your password."
+    new_password: "New password"
+    new_password_confirmation: "Confirm new password"
     updated: "Settings updated successfully."
 
   errors:
