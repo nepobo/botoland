@@ -25,19 +25,19 @@
         p.text-2xl.font-bold.text-yellow-600.mt-2 = @stats[:pending]
       .bg-white.rounded-lg.shadow.p-6
         p.text-gray-600.text-sm = t("knowledge_bases.stats.used_by")
-        p.text-2xl.font-bold.text-gray-900.mt-2 = @knowledge_base.chatbots.count
+        p.text-2xl.font-bold.text-gray-900.mt-2 = @knowledge_base.ai_agents.count
 
     .bg-white.rounded-lg.shadow.mb-8
       .px-6.py-4.border-b.border-gray-200
         h2.text-lg.font-medium.text-gray-900 = t("knowledge_bases.used_by_chatbots")
-      - if @knowledge_base.chatbots.any?
+      - if @knowledge_base.ai_agents.any?
         .divide-y.divide-gray-200
-          - @knowledge_base.chatbots.order(:name).each do |chatbot|
+          - @knowledge_base.ai_agents.order(:name).each do |ai_agent|
             .px-6.py-4.flex.items-center.justify-between
               div
-                p.text-gray-900.font-medium = chatbot.name
-                p.text-sm.text-gray-500 = chatbot.slug
-              = link_to t("common.view"), workspace_chatbot_path(@workspace, chatbot), class: "text-indigo-600 hover:text-indigo-900"
+                p.text-gray-900.font-medium = ai_agent.name
+                p.text-sm.text-gray-500 = ai_agent.slug
+              = link_to t("common.view"), workspace_ai_agent_path(@workspace, ai_agent), class: "text-indigo-600 hover:text-indigo-900"
       - else
         .px-6.py-6.text-sm.text-gray-500 = t("knowledge_bases.not_used")
 
@@ -70,9 +70,15 @@
                       span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-red-100.text-red-800 = t("documents.statuses.failed")
                   td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500
                     | #{time_ago_in_words(document.created_at)} #{t("common.ago")}
-                  td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium.space-x-2
-                    = link_to t("common.view"), workspace_knowledge_base_document_path(@workspace, @knowledge_base, document), class: "text-indigo-600 hover:text-indigo-900"
-                    = button_to t("common.delete"), workspace_knowledge_base_document_path(@workspace, @knowledge_base, document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, class: "text-red-600 hover:text-red-900"
+                  td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium
+                    .flex.items-center.justify-end.space-x-1
+                      = link_to workspace_knowledge_base_document_path(@workspace, @knowledge_base, document), title: t("common.view"), class: "p-1.5 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 rounded" do
+                        svg.h-4.w-4 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                          path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      = button_to workspace_knowledge_base_document_path(@workspace, @knowledge_base, document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, title: t("common.delete"), class: "p-1.5 text-red-600 hover:text-red-900 hover:bg-red-50 rounded" do
+                        svg.h-4.w-4 fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                          path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
         - if @documents.respond_to?(:total_pages) && @documents.total_pages > 1
           .px-6.py-4.border-t.border-gray-200
             = paginate @documents, theme: "twitter-bootstrap-4"

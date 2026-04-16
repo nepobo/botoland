@@ -1,5 +1,5 @@
 class ChatbotDocument < ApplicationRecord
-  belongs_to :chatbot, optional: true
+  belongs_to :ai_agent, optional: true
   belongs_to :knowledge_base
   has_many :chatbot_document_chunks, dependent: :destroy
 
@@ -19,8 +19,8 @@ class ChatbotDocument < ApplicationRecord
   end
 
   def chatbot_workspace_matches_knowledge_base
-    return if chatbot.blank? || knowledge_base.blank? || chatbot.workspace_id == knowledge_base.workspace_id
+    return if ai_agent.blank? || knowledge_base.blank? || ai_agent.workspace_id == knowledge_base.workspace_id
 
-    errors.add(:knowledge_base, "must belong to the chatbot workspace")
+    errors.add(:knowledge_base, "must belong to the ai_agent workspace")
   end
 end

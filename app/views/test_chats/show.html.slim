@@ -3,18 +3,18 @@
     .flex.items-center.justify-between
       div
         .flex.items-center.space-x-3
-          = link_to workspace_chatbot_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+          = link_to workspace_ai_agent_path(@workspace, @ai_agent), class: "text-gray-600 hover:text-gray-900" do
             | ← Back
         h1.text-xl.font-bold.text-gray-900.mt-2
-          | Test Chat: #{@chatbot.name}
+          | Test Chat: #{@ai_agent.name}
         .flex.items-center.mt-2.space-x-2.text-sm.text-gray-600
           span
-            = @chatbot.ai_provider&.titleize
-            |  · #{@chatbot.ai_model}
+            = AiProviders::ProviderFactory.display_name(@ai_agent.ai_provider)
+            |  · #{@ai_agent.ai_model}
           span ·
-          - logging_class = @chatbot.logging_mode == "logging_disabled" ? "text-red-600" : "text-gray-600"
+          - logging_class = @ai_agent.logging_mode == "logging_disabled" ? "text-red-600" : "text-gray-600"
           span class=logging_class
-            = @chatbot.logging_mode&.titleize
+            = @ai_agent.logging_mode&.titleize
           - if @masked_api_key
             span ·
             span.text-xs.text-gray-500
@@ -29,12 +29,12 @@
         .text-sm.text-gray-600
           span.font-medium.text-gray-900 = @rag_stats[:indexed_chunks]
           |  chunks indexed
-        = button_to "Clear History", clear_history_workspace_chatbot_test_chat_path(@workspace, @chatbot), method: :delete, data: { confirm: "Are you sure you want to clear the chat history?" }, class: "px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50"
+        = button_to "Clear History", clear_history_workspace_ai_agent_test_chat_path(@workspace, @ai_agent), method: :delete, data: { confirm: "Are you sure you want to clear the chat history?" }, class: "px-3 py-1.5 bg-white border border-gray-300 text-gray-700 text-sm rounded hover:bg-gray-50"
 
   #chat-messages.flex-1.overflow-y-auto.px-6.py.space-y-4.print:p-0 data-chat-target="messages"
     - if @messages.any?
       - @messages.each do |message|
-        = render "message", message: message, chatbot: @chatbot
+        = render "message", message: message, ai_agent: @ai_agent
     - else
       #chat-empty-state.h-full.flex.items-center.justify-center
         .text-center
@@ -54,4 +54,4 @@
   #rag-prompt-debug
 
   #chat-form-container.bg-white.border-t.border-gray-200.px-6.py-4
-    = render "form", workspace: @workspace, chatbot: @chatbot
+    = render "form", workspace: @workspace, ai_agent: @ai_agent

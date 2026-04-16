@@ -3,7 +3,7 @@ class Workspace < ApplicationRecord
 
   has_many :workspace_memberships, dependent: :destroy
   has_many :members, through: :workspace_memberships, source: :user
-  has_many :chatbots, dependent: :destroy
+  has_many :ai_agents, dependent: :destroy
   has_many :knowledge_bases, dependent: :destroy
   has_many :audit_logs, dependent: :destroy
 

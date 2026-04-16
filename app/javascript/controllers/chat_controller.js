@@ -45,8 +45,15 @@ export default class extends Controller {
         // Give Turbo a tick to paint, then scroll
         requestAnimationFrame(() => this.scrollToBottom())
       } else {
-        const errText = await response.text().catch(() => "Unknown error")
-        this.showError(`Error ${response.status}: ${errText}`)
+        const contentType = response.headers.get("Content-Type") || ""
+        if (contentType.includes("turbo-stream")) {
+          // Server returned a turbo-stream error partial — let Turbo render it
+          const html = await response.text()
+          Turbo.renderStreamMessage(html)
+        } else {
+          // Non-turbo error (e.g. raw 500 page) — show a generic message
+          this.showError(`Request failed (${response.status}). Please try again.`)
+        }
       }
     } catch (err) {
       this.showError(err.message)
@@ -98,7 +105,9 @@ export default class extends Controller {
 
   showError(message) {
     const errEl = document.getElementById("chat-errors")
-    if (errEl) errEl.textContent = message
+    if (errEl) {
+      errEl.innerHTML = `<div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">${message}</div>`
+    }
   }
 
   get csrfToken() {

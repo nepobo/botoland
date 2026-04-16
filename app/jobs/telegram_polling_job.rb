@@ -27,9 +27,9 @@ class TelegramPollingJob < ApplicationJob
     puts "[TelegramPollingJob]   Outbound to: #{outbound_name}"
     puts "[TelegramPollingJob]   Note: Handles private chats, groups AND channel posts (if bot is admin)"
     
-    return unless channel.chatbot.published?
-    if !channel.chatbot.published?
-      puts "[TelegramPollingJob]   ✗ Chatbot not published, skipping"
+    return unless channel.ai_agent.published?
+    if !channel.ai_agent.published?
+      puts "[TelegramPollingJob]   ✗ AiAgent not published, skipping"
       return
     end
 
@@ -151,7 +151,7 @@ class TelegramPollingJob < ApplicationJob
     return if message_text.blank?
 
     # Find or create conversation
-    conversation = channel.chatbot.conversations.find_or_create_by!(
+    conversation = channel.ai_agent.conversations.find_or_create_by!(
       chatbot_channel: channel,
       external_user_id: external_user_id
     ) do |conv|

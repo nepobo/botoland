@@ -30,7 +30,7 @@
   .grid.grid-cols-1.md:grid-cols-4.gap-4.mb-6
     .bg-white.rounded-lg.shadow.p-6
       .text-sm.text-gray-600 = t("admin.total_bots")
-      .text-2xl.font-bold.text-gray-900 = @chatbots.count
+      .text-2xl.font-bold.text-gray-900 = @ai_agents.count
     .bg-white.rounded-lg.shadow.p-6
       .text-sm.text-gray-600 = t("admin.published_bots")
       .text-2xl.font-bold.text-green-600 = @stats["published"] || 0
@@ -44,25 +44,25 @@
   .bg-white.rounded-lg.shadow.mb-6
     .px-6.py-4.border-b.border-gray-200
       h2.text-xl.font-semibold.text-gray-900
-        = t("admin.chatbots_count", count: @chatbots.count)
-    - if @chatbots.any?
+        = t("admin.ai_agents_count", count: @ai_agents.count)
+    - if @ai_agents.any?
       .divide-y.divide-gray-200
-        - @chatbots.each do |chatbot|
+        - @ai_agents.each do |ai_agent|
           .px-6.py-4
             .flex.items-center.justify-between
               div
-                h3.text-lg.font-medium.text-gray-900 = chatbot.name
-                p.text-sm.text-gray-600.mt-1 = chatbot.description
+                h3.text-lg.font-medium.text-gray-900 = ai_agent.name
+                p.text-sm.text-gray-600.mt-1 = ai_agent.description
                 .flex.items-center.mt-2.space-x-3
-                  span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{chatbot.status == 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}"
-                    = chatbot.status.titleize
+                  span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{ai_agent.status == 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}"
+                    = ai_agent.status.titleize
                   span.text-xs.text-gray-500
-                    = chatbot.ai_provider&.titleize
-                    |  · #{chatbot.ai_model}
+                    = AiProviders::ProviderFactory.display_name(ai_agent.ai_provider)
+                    |  · #{ai_agent.ai_model}
               div
-                = link_to t("admin.view_bot"), workspace_chatbot_path(@workspace, chatbot), class: "text-indigo-600 hover:text-indigo-900 text-sm"
+                = link_to t("admin.view_bot"), workspace_ai_agent_path(@workspace, ai_agent), class: "text-indigo-600 hover:text-indigo-900 text-sm"
     - else
-      .px-6.py-12.text-center.text-gray-500 = t("admin.no_chatbots")
+      .px-6.py-12.text-center.text-gray-500 = t("admin.no_ai_agents")
 
   .bg-white.rounded-lg.shadow.mb-6
     .px-6.py-4.border-b.border-gray-200

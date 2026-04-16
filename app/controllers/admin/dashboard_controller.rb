@@ -6,7 +6,7 @@ module Admin
     def index
       @users_count = User.count
       @workspaces_count = Workspace.count
-      @chatbots_count = Chatbot.count
+      @ai_agents_count = AiAgent.count
       @ai_agent_connections_count = AiAgentConnection.count
       @audit_logs = AuditLog.order(occurred_at: :desc).limit(20)
     end

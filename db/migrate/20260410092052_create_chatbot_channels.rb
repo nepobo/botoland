@@ -1,7 +1,7 @@
 class CreateChatbotChannels < ActiveRecord::Migration[8.1]
   def change
     create_table :chatbot_channels do |t|
-      t.references :chatbot, null: false, foreign_key: true
+      t.references :ai_agent, null: false, foreign_key: true
       t.integer :provider, null: false
       t.string :name
       t.string :external_identifier
@@ -17,6 +17,6 @@ class CreateChatbotChannels < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :chatbot_channels, [ :chatbot_id, :provider ], unique: true
+    add_index :chatbot_channels, [ :ai_agent_id, :provider ], unique: true
   end
 end

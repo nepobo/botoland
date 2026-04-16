@@ -1,6 +1,6 @@
-class CreateChatbots < ActiveRecord::Migration[8.1]
+class CreateAiAgents < ActiveRecord::Migration[8.1]
   def change
-    create_table :chatbots do |t|
+    create_table :ai_agents do |t|
       t.references :workspace, null: false, foreign_key: true
       t.string :name, null: false
       t.string :slug, null: false
@@ -15,8 +15,8 @@ class CreateChatbots < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :chatbots, [ :workspace_id, :slug ], unique: true
-    add_index :chatbots, :active_version_id
-    add_index :chatbots, :published_version_id
+    add_index :ai_agents, [ :workspace_id, :slug ], unique: true
+    add_index :ai_agents, :active_version_id
+    add_index :ai_agents, :published_version_id
   end
 end

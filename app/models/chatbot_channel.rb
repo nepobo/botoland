@@ -1,12 +1,12 @@
 class ChatbotChannel < ApplicationRecord
-  belongs_to :chatbot
+  belongs_to :ai_agent
   has_many :conversations, dependent: :nullify
 
   enum :provider, { telegram: 0, vk: 1, maxim: 2 }
   enum :status, { draft: 0, active: 1, blocked: 2 }
   enum :connection_mode, { webhook: 0, polling: 1 }
 
-  validates :provider, presence: true, uniqueness: { scope: :chatbot_id }
+  validates :provider, presence: true, uniqueness: { scope: :ai_agent_id }
   validates :name, length: { maximum: 100 }
   validates :outbound_channel_name, length: { maximum: 100 }
   validates :inbound_channel_name, length: { maximum: 100 }
@@ -30,7 +30,7 @@ class ChatbotChannel < ApplicationRecord
 
   # Check if channel can receive messages
   def can_receive_messages?
-    active? && chatbot.published?
+    active? && ai_agent.published?
   end
 
   # Check if polling is available for this provider

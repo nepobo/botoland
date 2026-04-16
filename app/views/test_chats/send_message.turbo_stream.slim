@@ -1,5 +1,5 @@
 = turbo_stream.remove "chat-empty-state"
-= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @user_message, chatbot: @chatbot }
-= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @assistant_message, chatbot: @chatbot }
+= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @user_message, ai_agent: @ai_agent }
+= turbo_stream.before "typing-indicator", partial: "test_chats/message", locals: { message: @assistant_message, ai_agent: @ai_agent }
 = turbo_stream.update "chat-errors", ""
 = turbo_stream.update "rag-prompt-debug", partial: "test_chats/prompt_debug", locals: { prompt: @debug_prompt }

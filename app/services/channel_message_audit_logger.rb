@@ -11,12 +11,12 @@ class ChannelMessageAuditLogger
     def log(channel:, action:, conversation: nil, metadata: {})
       return if channel.blank?
 
-      workspace = channel.chatbot&.workspace
+      workspace = channel.ai_agent&.workspace
       return if workspace.blank?
 
       normalized_metadata = (metadata || {}).deep_stringify_keys
       normalized_metadata["provider"] ||= channel.provider
-      normalized_metadata["chatbot_id"] ||= channel.chatbot_id
+      normalized_metadata["ai_agent_id"] ||= channel.ai_agent_id
       normalized_metadata["channel_id"] ||= channel.id
       normalized_metadata["conversation_id"] ||= conversation&.id
       normalized_metadata["external_user_id"] ||= conversation&.external_user_id

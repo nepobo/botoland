@@ -26,7 +26,7 @@ module Webhooks
 
     def set_channel
       @channel = ChatbotChannel.find(params[:id])
-      @chatbot = @channel.chatbot
+      @ai_agent = @channel.ai_agent
     end
 
     # Verify the X-Max-Bot-Api-Secret header matches the stored api_key.
@@ -136,7 +136,7 @@ module Webhooks
     end
 
     def find_or_create_conversation(external_user_id)
-      conversation = @chatbot.conversations.find_or_create_by!(
+      conversation = @ai_agent.conversations.find_or_create_by!(
         chatbot_channel: @channel,
         external_user_id: external_user_id
       ) do |conv|

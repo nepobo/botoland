@@ -127,10 +127,10 @@ module Statistics
     end
 
     # Get statistics for a specific chatbot
-    # @param chatbot [Chatbot]
+    # @param chatbot [AiAgent]
     # @return [Hash]
-    def self.for_chatbot(chatbot)
-      aggregator = new(chatbot.usage_events)
+    def self.for_ai_agent(ai_agent)
+      aggregator = new(ai_agent.usage_events)
 
       {
         total: aggregator.total_usage,
@@ -145,8 +145,8 @@ module Statistics
     # @param workspace [Workspace]
     # @return [Hash]
     def self.for_workspace(workspace)
-      chatbot_ids = workspace.chatbots.pluck(:id)
-      scope = UsageEvent.where(chatbot_id: chatbot_ids)
+      ai_agent_ids = workspace.ai_agents.pluck(:id)
+      scope = UsageEvent.where(ai_agent_id: ai_agent_ids)
       aggregator = new(scope)
 
       {
@@ -154,10 +154,10 @@ module Statistics
         by_provider: aggregator.by_provider,
         by_channel: aggregator.by_channel,
         timeline: aggregator.over_time(period: :day),
-        by_chatbot: workspace.chatbots.map do |bot|
+        by_chatbot: workspace.ai_agents.map do |bot|
           {
-            chatbot_id: bot.id,
-            chatbot_name: bot.name,
+            ai_agent_id: bot.id,
+            ai_agent_name: bot.name,
             total_tokens: bot.usage_events.sum(:total_tokens)
           }
         end

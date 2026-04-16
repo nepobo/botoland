@@ -47,8 +47,7 @@ class KnowledgeBaseDocumentsController < ApplicationController
         filename: uploaded_file.original_filename,
         content_text: content.strip,
         file_size_bytes: content.bytesize,
-        extraction_status: :processed,
-        chatbot: @knowledge_base.chatbots.first
+        extraction_status: :processed
       )
 
       if @document.save

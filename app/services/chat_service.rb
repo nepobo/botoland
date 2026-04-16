@@ -1,13 +1,19 @@
 # Chat orchestration service
 # Handles message generation with RAG, logging modes, and token tracking
 class ChatService
-  attr_reader :chatbot, :conversation, :provider, :rag_service
+  attr_reader :ai_agent, :conversation, :provider, :rag_service
 
-  def initialize(chatbot:, conversation:)
-    @chatbot = chatbot
+  def initialize(ai_agent:, conversation:)
+    @ai_agent = ai_agent
     @conversation = conversation
+
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] initialize #{agent_log_context} " \
+      "conversation_id=#{conversation.id.inspect}"
+    )
+
     @provider = build_provider
-    @rag_service = Rag::RetrievalService.new(chatbot)
+    @rag_service = Rag::RetrievalService.new(ai_agent)
   end
 
   # Generate a response for a user message
@@ -16,8 +22,14 @@ class ChatService
   # @param debug_prompt [Boolean] Whether to include prompt debug output
   # @return [Hash] { content:, usage: }
   def generate_response(content:, use_rag: true, debug_prompt: false)
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] generate_response start #{agent_log_context} " \
+      "conversation_id=#{conversation.id.inspect} use_rag=#{use_rag} " \
+      "debug_prompt=#{debug_prompt} content_preview=#{content.to_s.truncate(120).inspect}"
+    )
+
     # Check if bot is accessible
-    raise "Bot is not available" unless chatbot_accessible?
+    raise "Bot is not available" unless ai_agent_accessible?
 
     # Create user message
     user_message = create_message(role: :user, content: content)
@@ -26,8 +38,19 @@ class ChatService
     messages = build_messages_array(content, use_rag: use_rag)
     debug_prompt_text = debug_prompt ? format_debug_prompt(messages) : nil
 
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] prompt_ready #{agent_log_context} " \
+      "message_count=#{messages.size} roles=#{messages.map { |msg| msg[:role] }.join('>')}"
+    )
+
     # Generate AI response
     response = provider.generate(messages: messages, settings: model_settings)
+
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] generate_response received #{agent_log_context} " \
+      "model=#{response[:model].inspect} input_tokens=#{response[:input_tokens]} " \
+      "output_tokens=#{response[:output_tokens]}"
+    )
 
     # Create assistant message
     assistant_message = create_message(
@@ -63,7 +86,13 @@ class ChatService
   # @yield [String] Each chunk of the response
   # @return [Hash] { content:, usage: }
   def stream_response(content:, use_rag: true, debug_prompt: false, &)
-    raise "Bot is not available" unless chatbot_accessible?
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] stream_response start #{agent_log_context} " \
+      "conversation_id=#{conversation.id.inspect} use_rag=#{use_rag} " \
+      "debug_prompt=#{debug_prompt} content_preview=#{content.to_s.truncate(120).inspect}"
+    )
+
+    raise "Bot is not available" unless ai_agent_accessible?
 
     # Create user message
     user_message = create_message(role: :user, content: content)
@@ -72,8 +101,19 @@ class ChatService
     messages = build_messages_array(content, use_rag: use_rag)
     debug_prompt_text = debug_prompt ? format_debug_prompt(messages) : nil
 
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] stream_prompt_ready #{agent_log_context} " \
+      "message_count=#{messages.size} roles=#{messages.map { |msg| msg[:role] }.join('>')}"
+    )
+
     # Stream AI response
     response = provider.stream(messages: messages, settings: model_settings, &)
+
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] stream_response received #{agent_log_context} " \
+      "model=#{response[:model].inspect} input_tokens=#{response[:input_tokens]} " \
+      "output_tokens=#{response[:output_tokens]}"
+    )
 
     # Create assistant message
     assistant_message = create_message(
@@ -103,28 +143,31 @@ class ChatService
 
   private
 
-  def chatbot_accessible?
+  def ai_agent_accessible?
     # In test mode, bot is only available in personal cabinet
     # In published mode, bot is available everywhere
-    chatbot.test? || chatbot.published?
+    ai_agent.test? || ai_agent.published?
   end
 
   def build_provider
+    Rails.logger.info("[AI_DEBUG][ChatService] build_provider #{agent_log_context}")
+
     AiProviders::ConnectionRegistry.resolve(
-      provider: chatbot.ai_provider,
-      model: chatbot.ai_model
+      provider: ai_agent.ai_provider,
+      model: ai_agent.ai_model,
+      ai_agent: ai_agent
     )
   end
 
   def model_settings
-    active_version = chatbot.active_version
+    active_version = ai_agent.active_version
     return {} unless active_version
 
     active_version.model_settings.symbolize_keys
   end
 
   def system_prompt
-    active_version = chatbot.active_version
+    active_version = ai_agent.active_version
     return "You are a helpful assistant." unless active_version
 
     active_version.system_prompt
@@ -159,7 +202,20 @@ class ChatService
 
   def build_rag_context(query)
     chunks = rag_service.retrieve(query, limit: 5)
-    return rag_service.build_document_fallback_context(limit: 3) if chunks.empty?
+
+    if chunks.empty?
+      fallback_context = rag_service.build_document_fallback_context(limit: 3)
+      Rails.logger.info(
+        "[AI_DEBUG][ChatService] rag_fallback #{agent_log_context} " \
+        "fallback_present=#{fallback_context.present?} fallback_length=#{fallback_context.length}"
+      )
+      return fallback_context
+    end
+
+    Rails.logger.info(
+      "[AI_DEBUG][ChatService] rag_chunks #{agent_log_context} " \
+      "chunk_ids=#{chunks.map(&:id).join(',')}"
+    )
 
     rag_service.build_context(chunks)
   end
@@ -180,12 +236,12 @@ class ChatService
       content: stored_content,
       redacted_content: redacted_content,
       token_count: token_count,
-      metadata: { logging_mode: chatbot.logging_mode }
+      metadata: { logging_mode: ai_agent.logging_mode }
     )
   end
 
   def apply_logging_mode(content)
-    case chatbot.logging_mode.to_sym
+    case ai_agent.logging_mode.to_sym
     when :full_logging
       [content, nil]
     when :masked_logging
@@ -208,9 +264,9 @@ class ChatService
 
   def record_usage(input_tokens:, output_tokens:, model:)
     UsageEvent.create!(
-      chatbot: chatbot,
+      ai_agent: ai_agent,
       conversation: conversation,
-      provider: chatbot.ai_provider,
+      provider: ai_agent.ai_provider,
       model: model,
       source_channel: conversation.chatbot_channel&.provider || "test_console",
       input_tokens: input_tokens,
@@ -218,5 +274,10 @@ class ChatService
       total_tokens: input_tokens + output_tokens,
       occurred_at: Time.current
     )
+  end
+
+  def agent_log_context
+    "ai_agent_id=#{ai_agent.id.inspect} ai_agent_name=#{ai_agent.name.inspect} " \
+      "provider=#{ai_agent.ai_provider.inspect} model=#{ai_agent.ai_model.inspect}"
   end
 end

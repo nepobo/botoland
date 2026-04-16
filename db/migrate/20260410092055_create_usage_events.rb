@@ -1,7 +1,7 @@
 class CreateUsageEvents < ActiveRecord::Migration[8.1]
   def change
     create_table :usage_events do |t|
-      t.references :chatbot, null: false, foreign_key: true
+      t.references :ai_agent, null: false, foreign_key: true
       t.references :conversation, foreign_key: true
       t.string :provider, null: false
       t.string :model, null: false
@@ -15,6 +15,6 @@ class CreateUsageEvents < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :usage_events, [ :chatbot_id, :occurred_at ]
+    add_index :usage_events, [ :ai_agent_id, :occurred_at ]
   end
 end

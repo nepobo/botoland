@@ -1,7 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  chatbot: one
+  ai_agent: one
   provider: 1
   external_identifier: MyString
   status: 1
@@ -11,7 +11,7 @@ one:
   last_outbound_error: MyText
 
 two:
-  chatbot: two
+  ai_agent: two
   provider: 1
   external_identifier: MyString
   status: 1

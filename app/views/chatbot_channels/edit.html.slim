@@ -4,14 +4,14 @@
     p.mt-2.text-gray-400
       = link_to @workspace.name, @workspace, class: "hover:text-white"
       |  / 
-      = link_to @chatbot.name, [@workspace, @chatbot], class: "hover:text-white"
+      = link_to @ai_agent.name, [@workspace, @ai_agent], class: "hover:text-white"
       |  /
-      = link_to t('channels.title'), workspace_chatbot_channels_path(@workspace, @chatbot), class: "hover:text-white"
+      = link_to t('channels.title'), workspace_ai_agent_channels_path(@workspace, @ai_agent), class: "hover:text-white"
       |  /
-      = link_to t("channels.providers.#{@channel.provider}"), workspace_chatbot_channel_path(@workspace, @chatbot, @channel), class: "hover:text-white"
+      = link_to t("channels.providers.#{@channel.provider}"), workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), class: "hover:text-white"
 
   .bg-gray-800.rounded-lg.p-6.border.border-gray-700
-    = form_with model: @channel, url: workspace_chatbot_channel_path(@workspace, @chatbot, @channel), class: "space-y-6" do |f|
+    = form_with model: @channel, url: workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), class: "space-y-6" do |f|
       - if @channel.errors.any?
         .bg-red-900_50.border.border-red-500.rounded-lg.p-4
           h3.text-red-400.font-semibold.mb-2
@@ -28,7 +28,7 @@
       div
         = f.label :outbound_channel_name, t('channels.fields.outbound_channel_name'), class: "block text-sm font-medium text-gray-300 mb-2"
         - if @channel.maxim?
-          div data-controller="max-chat-lookup" data-max-chat-lookup-url-value=lookup_max_chats_workspace_chatbot_channel_path(@workspace, @chatbot, @channel)
+          div data-controller="max-chat-lookup" data-max-chat-lookup-url-value=lookup_max_chats_workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel)
             .flex.gap-2
               = f.text_field :outbound_channel_name, placeholder: t('channels.outbound_channel_name_placeholder'), class: "flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent", data: { "max-chat-lookup-target": "input" }
               button.px-3.py-2.bg-indigo-600.text-white.text-sm.rounded-lg.hover:bg-indigo-700.transition.whitespace-nowrap type="button" data-action="click->max-chat-lookup#lookup"
@@ -43,7 +43,7 @@
       div
         = f.label :inbound_channel_name, t('channels.fields.inbound_channel_name'), class: "block text-sm font-medium text-gray-300 mb-2"
         - if @channel.maxim?
-          div data-controller="max-chat-lookup" data-max-chat-lookup-url-value=lookup_max_chats_workspace_chatbot_channel_path(@workspace, @chatbot, @channel)
+          div data-controller="max-chat-lookup" data-max-chat-lookup-url-value=lookup_max_chats_workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel)
             .flex.gap-2
               = f.text_field :inbound_channel_name, placeholder: t('channels.inbound_channel_name_placeholder'), class: "flex-1 px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent", data: { "max-chat-lookup-target": "input" }
               button.px-3.py-2.bg-indigo-600.text-white.text-sm.rounded-lg.hover:bg-indigo-700.transition.whitespace-nowrap type="button" data-action="click->max-chat-lookup#lookup"
@@ -100,5 +100,5 @@
           p.mt-1.text-sm.text-gray-400 = t('channels.max.api_key_hint')
 
       .flex.items-center.justify-between.pt-6.border-t.border-gray-700
-        = link_to t('common.cancel'), workspace_chatbot_channel_path(@workspace, @chatbot, @channel), class: "px-4 py-2 text-gray-400 hover:text-white transition"
+        = link_to t('common.cancel'), workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), class: "px-4 py-2 text-gray-400 hover:text-white transition"
         = f.submit t('common.update'), class: "px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"

@@ -5,65 +5,65 @@
         div
           h1.text-3xl.font-bold.text-gray-900 = @workspace.name
           p.mt-2.text-gray-600
-            | Workspace · #{@workspace.slug}
+            | #{t("workspaces.show")} · #{@workspace.slug}
         .flex.space-x-3
-          = link_to "Edit Workspace", edit_workspace_path(@workspace), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-          = link_to "New Bot", new_workspace_chatbot_path(@workspace), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          = link_to t("workspaces.edit"), edit_workspace_path(@workspace), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          = link_to t("chatbots.new"), new_workspace_ai_agent_path(@workspace), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
 
     .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Total Bots
-        p.text-3xl.font-bold.text-gray-900.mt-2 = @chatbots.count
+        p.text-gray-600.text-sm = t("workspaces.stats.total_bots")
+        p.text-3xl.font-bold.text-gray-900.mt-2 = @ai_agents.count
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Total Tokens
+        p.text-gray-600.text-sm = t("workspaces.stats.total_tokens")
         p.text-3xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:total_tokens])
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Members
+        p.text-gray-600.text-sm = t("workspaces.stats.members")
         p.text-3xl.font-bold.text-gray-900.mt-2 = @members.count
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Active Bots
-        p.text-3xl.font-bold.text-gray-900.mt-2 = @chatbots.where(status: [:test, :published]).count
+        p.text-gray-600.text-sm = t("workspaces.stats.active_bots")
+        p.text-3xl.font-bold.text-gray-900.mt-2 = @ai_agents.where(status: [:test, :published]).count
 
     .bg-white.rounded-lg.shadow
       .px-6.py-4.border-b.border-gray-200
-        h2.text-xl.font-semibold.text-gray-900 Chatbots
+        h2.text-xl.font-semibold.text-gray-900 = t("chatbots.title")
 
-      - if @chatbots.any?
+      - if @ai_agents.any?
         .divide-y.divide-gray-200
-          - @chatbots.each do |chatbot|
+          - @ai_agents.each do |ai_agent|
             .px-6.py-4.hover:bg-gray-50
               .flex.items-center.justify-between
                 .flex-1
-                  = link_to workspace_chatbot_path(@workspace, chatbot), class: "block" do
-                    h3.text-lg.font-medium.text-gray-900.hover:text-indigo-600 = chatbot.name
-                    p.text-sm.text-gray-600.mt-1 = chatbot.description
+                  = link_to workspace_ai_agent_path(@workspace, ai_agent), class: "block" do
+                    h3.text-lg.font-medium.text-gray-900.hover:text-indigo-600 = ai_agent.name
+                    p.text-sm.text-gray-600.mt-1 = ai_agent.description
                     .flex.items-center.mt-2.space-x-3
-                      - if chatbot.published?
+                      - if ai_agent.published?
                         - status_class = 'bg-green-100 text-green-800'
-                      - elsif chatbot.archived?
+                      - elsif ai_agent.archived?
                         - status_class = 'bg-gray-100 text-gray-800'
                       - else
                         - status_class = 'bg-yellow-100 text-yellow-800'
                       span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}"
-                        = chatbot.status.titleize
-                        - if chatbot.archived?
+                        = ai_agent.status.titleize
+                        - if ai_agent.archived?
                           |  (Disabled)
                       span.text-xs.text-gray-500
-                        = chatbot.ai_provider&.titleize
-                        |  · #{chatbot.ai_model}
-                      span.text-xs.text-gray-500 = chatbot.logging_mode&.titleize
+                        = AiProviders::ProviderFactory.display_name(ai_agent.ai_provider)
+                        |  · #{ai_agent.ai_model}
+                      span.text-xs.text-gray-500 = ai_agent.logging_mode&.titleize
                 .ml-4
-                  = link_to "View", workspace_chatbot_path(@workspace, chatbot), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+                  = link_to t("common.view"), workspace_ai_agent_path(@workspace, ai_agent), class: "text-indigo-600 hover:text-indigo-700 text-sm"
       - else
         .px-6.py-12.text-center
-          p.text-gray-600.mb-4 No chatbots yet
-          = link_to "Create your first bot", new_workspace_chatbot_path(@workspace), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          p.text-gray-600.mb-4 = t("chatbots.no_bots")
+          = link_to t("chatbots.create_first"), new_workspace_ai_agent_path(@workspace), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
 
     .mt-8.bg-white.rounded-lg.shadow
       .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
         h2.text-xl.font-semibold.text-gray-900
-          | Members (#{@members.count})
-        = link_to "Manage Team", workspace_members_path(@workspace), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+          | #{t("workspaces.members.title")} (#{@members.count})
+        = link_to t("workspaces.members.manage"), workspace_members_path(@workspace), class: "text-indigo-600 hover:text-indigo-700 text-sm"
       .px-6.py-4
         - @members.first(5).each do |membership|
           .flex.items-center.justify-between.py-3
@@ -74,7 +74,7 @@
               = membership.role.titleize.gsub("_", " ")
         - if @members.count > 5
           .pt-3.border-t.border-gray-200
-            = link_to "View all members →", workspace_members_path(@workspace), class: "text-sm text-indigo-600 hover:text-indigo-700"
+            = link_to t("workspaces.members.view_all"), workspace_members_path(@workspace), class: "text-sm text-indigo-600 hover:text-indigo-700"
 
     .mt-8.bg-white.rounded-lg.shadow
       .px-6.py-4.border-b.border-gray-200.flex.justify-between.items-center
@@ -119,7 +119,7 @@
                     p.text-gray-900.font-medium
                       = t("channels.providers.#{channel.provider}")
                       span.mx-2.text-gray-400 →
-                      = channel.chatbot.name
+                      = channel.ai_agent.name
                     p.text-sm.text-gray-600
                       - if channel.external_identifier.present?
                         = channel.external_identifier
@@ -135,7 +135,7 @@
                   - 'bg-red-100 text-red-800'
                 span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_class}"
                   = t("channels.statuses.#{channel.status}")
-                = link_to t("common.view"), workspace_chatbot_channel_path(@workspace, channel.chatbot, channel), class: "text-indigo-600 hover:text-indigo-700 text-sm"
+                = link_to t("common.view"), workspace_ai_agent_channel_path(@workspace, channel.ai_agent, channel), class: "text-indigo-600 hover:text-indigo-700 text-sm"
           - if @channels.count > 5
             .pt-3.border-t.border-gray-200
               p.text-sm.text-gray-500.text-center

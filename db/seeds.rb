@@ -143,7 +143,7 @@ unless Rails.env.production?
   end
 
   # Demo chatbot
-  chatbot = Chatbot.find_or_initialize_by(workspace: workspace, slug: "demo-bot") do |bot|
+  chatbot = AiAgent.find_or_initialize_by(workspace: workspace, slug: "demo-bot") do |bot|
     bot.name = "Demo Bot"
     bot.description = "A demonstration chatbot for testing"
     bot.ai_provider = "openai"
@@ -158,7 +158,7 @@ unless Rails.env.production?
 
     # Create initial bot version
     version = ChatbotVersion.create!(
-      chatbot: chatbot,
+      ai_agent: chatbot,
       user: demo_user,
       version_number: 1,
       system_prompt: "You are a helpful assistant. Answer questions clearly and concisely.",
@@ -177,7 +177,7 @@ unless Rails.env.production?
   end
 
   # Alice's chatbot
-  alice_bot = Chatbot.find_or_initialize_by(workspace: alice_workspace, slug: "support-bot") do |bot|
+  alice_bot = AiAgent.find_or_initialize_by(workspace: alice_workspace, slug: "support-bot") do |bot|
     bot.name = "Support Bot"
     bot.description = "Customer support assistant"
     bot.ai_provider = "openai"
@@ -191,7 +191,7 @@ unless Rails.env.production?
     Rails.logger.debug { "✅ Created Alice's chatbot: #{alice_bot.name}" }
 
     version = ChatbotVersion.create!(
-      chatbot: alice_bot,
+      ai_agent: alice_bot,
       user: alice,
       version_number: 1,
       system_prompt: "You are a customer support assistant. Be professional and helpful.",
@@ -205,7 +205,7 @@ unless Rails.env.production?
   end
 
   # Bob's chatbot
-  bob_bot = Chatbot.find_or_initialize_by(workspace: bob_workspace, slug: "qa-bot") do |bot|
+  bob_bot = AiAgent.find_or_initialize_by(workspace: bob_workspace, slug: "qa-bot") do |bot|
     bot.name = "Q&A Bot"
     bot.description = "Question answering bot"
     bot.ai_provider = "openai"
@@ -219,7 +219,7 @@ unless Rails.env.production?
     Rails.logger.debug { "✅ Created Bob's chatbot: #{bob_bot.name}" }
 
     version = ChatbotVersion.create!(
-      chatbot: bob_bot,
+      ai_agent: bob_bot,
       user: bob,
       version_number: 1,
       system_prompt: "You are a knowledgeable Q&A assistant.",
@@ -235,7 +235,7 @@ unless Rails.env.production?
   # Demo channels for testing
   # Telegram channel (draft status with polling mode for development)
   telegram_channel = ChatbotChannel.find_or_initialize_by(
-    chatbot: chatbot,
+    ai_agent: chatbot,
     provider: :telegram
   ) do |channel|
     channel.name = "Development Telegram Bot"
@@ -253,7 +253,7 @@ unless Rails.env.production?
 
   # VK channel (active status)
   vk_channel = ChatbotChannel.find_or_initialize_by(
-    chatbot: alice_bot,
+    ai_agent: alice_bot,
     provider: :vk
   ) do |channel|
     channel.name = "VK Community Bot"
@@ -273,7 +273,7 @@ unless Rails.env.production?
 
   # Max Messenger channel (blocked status)
   max_channel = ChatbotChannel.find_or_initialize_by(
-    chatbot: bob_bot,
+    ai_agent: bob_bot,
     provider: :maxim
   ) do |channel|
     channel.name = "Max Messenger Support"
@@ -321,7 +321,7 @@ unless Rails.env.production?
   Rails.logger.debug "  - Alice's Workspace (owner: alice@example.com)"
   Rails.logger.debug "  - Bob's Workspace (owner: bob@example.com)"
   Rails.logger.debug ""
-  Rails.logger.debug "Chatbots created:"
+  Rails.logger.debug "AI Agents created:"
   Rails.logger.debug "  - Demo Bot (Demo Workspace, status: draft)"
   Rails.logger.debug "  - Support Bot (Alice's Workspace, status: test)"
   Rails.logger.debug "  - Q&A Bot (Bob's Workspace, status: draft)"

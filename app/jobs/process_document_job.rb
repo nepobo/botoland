@@ -58,15 +58,20 @@ class ProcessDocumentJob < ApplicationJob
   end
 
   def generate_embeddings(document)
-    chatbot = document.chatbot
-    if chatbot.nil? && document.knowledge_base
-      chatbot = document.knowledge_base.chatbots.where.not(ai_provider: [nil,
-                                                                         ""]).where.not(ai_model: [nil, ""]).first
+    ai_agent = document.ai_agent
+    if ai_agent.nil? && document.knowledge_base
+      # Prefer agents whose provider supports embeddings (e.g. OpenAI, Gemini)
+      # so that knowledge base documents get properly indexed for vector search.
+      candidates = document.knowledge_base.ai_agents
+                           .where.not(ai_provider: [nil, ""])
+                           .where.not(ai_model: [nil, ""])
+      ai_agent = candidates.find { |a| AiProviders::ProviderFactory.embeddings_supported?(a.ai_provider) } ||
+                 candidates.first
     end
-    return unless chatbot && chatbot.ai_provider && chatbot.ai_model
+    return unless ai_agent && ai_agent.ai_provider && ai_agent.ai_model
 
     # Build AI provider for embeddings
-    provider = build_ai_provider(chatbot)
+    provider = build_ai_provider(ai_agent)
     return unless provider&.embeddings_supported?
 
     # Generate embeddings for each chunk
@@ -77,10 +82,10 @@ class ProcessDocumentJob < ApplicationJob
     end
   end
 
-  def build_ai_provider(chatbot)
+  def build_ai_provider(ai_agent)
     AiProviders::ConnectionRegistry.resolve(
-      provider: chatbot.ai_provider,
-      model: chatbot.ai_model
+      provider: ai_agent.ai_provider,
+      model: ai_agent.ai_model
     )
   rescue StandardError => e
     logger.error("Failed to build AI provider: #{e.message}")

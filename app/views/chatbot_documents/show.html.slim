@@ -2,7 +2,7 @@
   .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
     .mb-8
       .flex.items-center.space-x-3.mb-4
-        = link_to workspace_chatbot_documents_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+        = link_to workspace_ai_agent_documents_path(@workspace, @ai_agent), class: "text-gray-600 hover:text-gray-900" do
           | ← Back to Documents
       .flex.justify-between.items-center
         div
@@ -29,8 +29,8 @@
               | Uploaded #{time_ago_in_words(@document.created_at)} ago
         .flex.space-x-3
           - if @document.failed?
-            = button_to "Reindex", reindex_workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :post, class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
-          = button_to "Delete", workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :delete, form: { data: { turbo_confirm: "Are you sure you want to delete this document?" } }, class: "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+            = button_to "Reindex", reindex_workspace_ai_agent_document_path(@workspace, @ai_agent, @document), method: :post, class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+          = button_to "Delete", workspace_ai_agent_document_path(@workspace, @ai_agent, @document), method: :delete, form: { data: { turbo_confirm: "Are you sure you want to delete this document?" } }, class: "px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
 
     .grid.grid-cols-1.md:grid-cols-3.gap-6.mb-8
       .bg-white.rounded-lg.shadow.p-6
@@ -98,7 +98,7 @@
         h3.mt-2.text-lg.font-medium.text-red-800 Processing failed
         p.mt-2.text-sm.text-red-700 = @document.metadata&.dig("error") || "An error occurred while processing this document."
         .mt-4
-          = button_to "Try Reindexing", reindex_workspace_chatbot_document_path(@workspace, @chatbot, @document), method: :post, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
+          = button_to "Try Reindexing", reindex_workspace_ai_agent_document_path(@workspace, @ai_agent, @document), method: :post, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700"
 
 javascript:
   function toggleFullContent() {

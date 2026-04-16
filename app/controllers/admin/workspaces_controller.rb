@@ -5,7 +5,7 @@ module Admin
     before_action :set_workspace, only: %i[show edit update toggle_active]
 
     def index
-      @workspaces = Workspace.includes(:owner, :chatbots, :workspace_memberships)
+      @workspaces = Workspace.includes(:owner, :ai_agents, :workspace_memberships)
                              .order(created_at: :desc)
                              .page(params[:page])
                              .per(25)
@@ -13,15 +13,15 @@ module Admin
       @stats = {
         total: Workspace.count,
         active: Workspace.where(active: true).count,
-        with_bots: Workspace.joins(:chatbots).distinct.count,
+        with_bots: Workspace.joins(:ai_agents).distinct.count,
         recent: Workspace.where("created_at > ?", 7.days.ago).count
       }
     end
 
     def show
-      @chatbots = @workspace.chatbots.order(created_at: :desc)
+      @ai_agents = @workspace.ai_agents.order(created_at: :desc)
       @members = @workspace.workspace_memberships.includes(:user).order(created_at: :asc)
-      @stats = @workspace.chatbots.group(:status).count
+      @stats = @workspace.ai_agents.group(:status).count
       @recent_activity = AuditLog.where(workspace_id: @workspace.id)
                                  .order(occurred_at: :desc)
                                  .limit(20)

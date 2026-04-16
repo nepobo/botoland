@@ -1,13 +1,13 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  chatbot: one
+  ai_agent: one
   version_number: 1
   source_state: 
   status: 1
 
 two:
-  chatbot: two
+  ai_agent: two
   version_number: 1
   source_state: 
   status: 1

@@ -21,7 +21,7 @@ class MaxPollingJob < ApplicationJob
   private
 
   def poll_updates_for_channel(channel)
-    return unless channel.chatbot.published?
+    return unless channel.ai_agent.published?
 
     api_key = channel.settings["api_key"]
     if api_key.blank?
@@ -94,7 +94,7 @@ class MaxPollingJob < ApplicationJob
       Rails.cache.write(cache_key, true, expires_in: 24.hours)
     end
 
-    conversation = channel.chatbot.conversations.find_or_create_by!(
+    conversation = channel.ai_agent.conversations.find_or_create_by!(
       chatbot_channel: channel,
       external_user_id: external_user_id
     ) do |conv|

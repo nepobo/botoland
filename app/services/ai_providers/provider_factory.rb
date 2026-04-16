@@ -34,6 +34,7 @@ module AiProviders
         display_name: "OpenAI",
         default_model: "gpt-4o-mini",
         supported_models: nil,
+        embeddings_supported: true,
         default_options: {},
         credential_namespace: :openai,
         required_credentials: %i[api_key],
@@ -46,6 +47,7 @@ module AiProviders
         display_name: "Google Gemini",
         default_model: "gemini-1.5-flash",
         supported_models: nil,
+        embeddings_supported: true,
         default_options: {},
         credential_namespace: :gemini,
         required_credentials: %i[api_key],
@@ -58,6 +60,7 @@ module AiProviders
         display_name: "Yandex GPT",
         default_model: "yandexgpt-lite",
         supported_models: nil,
+        embeddings_supported: true,
         default_options: {},
         credential_namespace: :yandex_gpt,
         required_credentials: %i[api_key folder_id],
@@ -71,6 +74,7 @@ module AiProviders
         display_name: "DeepSeek",
         default_model: "deepseek-chat",
         supported_models: %w[deepseek-chat deepseek-reasoner],
+        embeddings_supported: false,
         default_options: {},
         credential_namespace: :deepseek,
         required_credentials: %i[api_key],
@@ -211,6 +215,13 @@ module AiProviders
       # @return [Boolean]
       def supported?(provider)
         PROVIDERS.key?(provider.to_s.downcase)
+      end
+
+      # Check if a provider supports embedding generation (without instantiating it)
+      # @param provider [String]
+      # @return [Boolean]
+      def embeddings_supported?(provider)
+        PROVIDERS.dig(provider.to_s.downcase, :embeddings_supported) || false
       end
 
       private

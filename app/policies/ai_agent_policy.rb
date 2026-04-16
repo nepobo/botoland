@@ -1,4 +1,4 @@
-class ChatbotPolicy < ApplicationPolicy
+class AiAgentPolicy < ApplicationPolicy
   delegate :show?, to: :workspace_policy
 
   def create?

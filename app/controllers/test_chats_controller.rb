@@ -6,20 +6,27 @@ class TestChatsController < ApplicationController
   before_action :set_or_create_conversation
 
   def show
+    Rails.logger.info(
+      "[AI_DEBUG][TestChatsController] show workspace_id=#{@workspace.id.inspect} " \
+      "ai_agent_id=#{@ai_agent.id.inspect} ai_agent_name=#{@ai_agent.name.inspect} " \
+      "provider=#{@ai_agent.ai_provider.inspect} model=#{@ai_agent.ai_model.inspect} " \
+      "conversation_id=#{@conversation.id.inspect}"
+    )
+
     @messages = @conversation.messages.order(created_at: :asc).limit(100)
-    @rag_stats = Rag::RetrievalService.new(@chatbot).statistics
+    @rag_stats = Rag::RetrievalService.new(@ai_agent).statistics
 
     # Debug info: show masked credentials and API version
-    return unless @chatbot.ai_provider.present?
+    return unless @ai_agent.ai_provider.present?
 
-    credentials = AiProviders::ProviderFactory.credentials(@chatbot.ai_provider)
+    credentials = AiProviders::ProviderFactory.credentials(@ai_agent.ai_provider)
     @masked_api_key = mask_credential(credentials[:api_key])
 
     # Get provider metadata including API version
     begin
       provider = AiProviders::ConnectionRegistry.resolve(
-        provider: @chatbot.ai_provider,
-        model: @chatbot.ai_model
+        provider: @ai_agent.ai_provider,
+        model: @ai_agent.ai_model
       )
       @provider_metadata = provider.metadata
     rescue StandardError => e
@@ -30,6 +37,12 @@ class TestChatsController < ApplicationController
   def send_message
     content = params[:content]
     use_rag = params[:use_rag] == "1"
+
+    Rails.logger.info(
+      "[AI_DEBUG][TestChatsController] send_message workspace_id=#{@workspace.id.inspect} " \
+      "ai_agent_id=#{@ai_agent.id.inspect} conversation_id=#{@conversation.id.inspect} " \
+      "use_rag=#{use_rag} content_preview=#{content.to_s.truncate(120).inspect}"
+    )
 
     if content.blank?
       respond_to do |format|
@@ -42,7 +55,7 @@ class TestChatsController < ApplicationController
       return
     end
 
-    chat_service = ChatService.new(chatbot: @chatbot, conversation: @conversation)
+    chat_service = ChatService.new(ai_agent: @ai_agent, conversation: @conversation)
 
     begin
       result = chat_service.generate_response(content: content, use_rag: use_rag, debug_prompt: use_rag)
@@ -98,7 +111,7 @@ class TestChatsController < ApplicationController
     response.headers["Cache-Control"] = "no-cache"
     response.headers["X-Accel-Buffering"] = "no"
 
-    chat_service = ChatService.new(chatbot: @chatbot, conversation: @conversation)
+    chat_service = ChatService.new(ai_agent: @ai_agent, conversation: @conversation)
 
     begin
       sse = SSE.new(response.stream, event: "message")
@@ -125,7 +138,7 @@ class TestChatsController < ApplicationController
 
   def clear_history
     @conversation.messages.destroy_all
-    redirect_to workspace_chatbot_test_chat_path(@workspace, @chatbot),
+    redirect_to workspace_ai_agent_test_chat_path(@workspace, @ai_agent),
                 notice: "Chat history cleared."
   end
 
@@ -137,16 +150,23 @@ class TestChatsController < ApplicationController
   end
 
   def set_chatbot
-    @chatbot = @workspace.chatbots.find(params[:chatbot_id])
+    @ai_agent = @workspace.ai_agents.find(params[:ai_agent_id])
+
+    Rails.logger.info(
+      "[AI_DEBUG][TestChatsController] set_chatbot workspace_id=#{@workspace.id.inspect} " \
+      "requested_ai_agent_id=#{params[:ai_agent_id].inspect} selected_ai_agent_id=#{@ai_agent.id.inspect} " \
+      "selected_ai_agent_name=#{@ai_agent.name.inspect} provider=#{@ai_agent.ai_provider.inspect} " \
+      "model=#{@ai_agent.ai_model.inspect}"
+    )
   end
 
   def authorize_chatbot
-    authorize @chatbot, :show?
+    authorize @ai_agent, :show?
   end
 
   def set_or_create_conversation
     # Find or create a test conversation for this user and chatbot
-    @conversation = @chatbot.conversations.find_or_create_by!(
+    @conversation = @ai_agent.conversations.find_or_create_by!(
       external_user_id: "test_user_#{current_user.id}",
       chatbot_channel: nil,
       started_at: Time.current

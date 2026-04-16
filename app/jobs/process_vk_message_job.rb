@@ -33,13 +33,13 @@ class ProcessVkMessageJob < ApplicationJob
   private
 
   def process_incoming_message(conversation_id:, message_text:)
-    conversation = Conversation.includes(:chatbot, :chatbot_channel).find(conversation_id)
-    chatbot = conversation.chatbot
+    conversation = Conversation.includes(:ai_agent, :chatbot_channel).find(conversation_id)
+    ai_agent = conversation.ai_agent
     channel = conversation.chatbot_channel
     return if channel.blank?
     return unless channel.can_receive_messages?
 
-    result = ChatService.new(chatbot: chatbot, conversation: conversation).generate_response(
+    result = ChatService.new(ai_agent: ai_agent, conversation: conversation).generate_response(
       content: message_text,
       use_rag: true
     )
@@ -58,8 +58,8 @@ class ProcessVkMessageJob < ApplicationJob
       action: "channel_message.vk.ai_response_generated",
       conversation: conversation,
       metadata: {
-        ai_provider: chatbot.ai_provider,
-        ai_model: chatbot.ai_model,
+        ai_provider: ai_agent.ai_provider,
+        ai_model: ai_agent.ai_model,
         reply_text: reply_text
       }
     )

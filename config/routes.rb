@@ -4,7 +4,7 @@ Rails.application.routes.draw do
     root "dashboard#index", as: :authenticated_root
     resource :settings, only: %i[edit update], controller: "user_settings"
 
-    # Workspaces and chatbots
+    # Workspaces and ai_agents
     resources :workspaces do
       member do
         get "channels", to: "chatbot_channels#workspace_index", as: "channels"
@@ -18,13 +18,20 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :chatbots do
+      resources :ai_agents, controller: "chatbots" do
         member do
           post :publish
           post :unpublish
         end
 
-        # Test chat for the chatbot
+        # Documents
+        resources :chatbot_documents, path: "documents", as: :documents do
+          member do
+            post :reindex
+          end
+        end
+
+        # Test chat for the ai_agent
         resource :test_chat, only: [:show] do
           post :send_message
           post :stream_message

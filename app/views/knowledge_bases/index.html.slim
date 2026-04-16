@@ -19,7 +19,7 @@
                 h2.text-xl.font-semibold.text-gray-900 = link_to knowledge_base.name, workspace_knowledge_base_path(@workspace, knowledge_base), class: "hover:text-indigo-600"
                 p.mt-1.text-sm.text-gray-500 = knowledge_base.slug
               span.inline-flex.items-center.px-2.5.py-0.5.rounded-full.text-xs.font-medium.bg-indigo-100.text-indigo-800
-                = pluralize(knowledge_base.chatbots.count, t("knowledge_bases.bot_usage_suffix"))
+                = pluralize(knowledge_base.ai_agents.count, t("knowledge_bases.bot_usage_suffix"))
             - if knowledge_base.description.present?
               p.mt-4.text-sm.text-gray-600 = knowledge_base.description
             .mt-6.grid.grid-cols-2.gap-4.text-sm

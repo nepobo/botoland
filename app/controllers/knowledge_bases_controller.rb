@@ -4,7 +4,7 @@ class KnowledgeBasesController < ApplicationController
   before_action :set_knowledge_base, only: %i[show edit update destroy]
 
   def index
-    @knowledge_bases = policy_scope(@workspace.knowledge_bases).includes(:chatbots,
+    @knowledge_bases = policy_scope(@workspace.knowledge_bases).includes(:ai_agents,
                                                                          :chatbot_documents).order(created_at: :desc)
     authorize KnowledgeBase.new(workspace: @workspace), :show?
   end

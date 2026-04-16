@@ -9,35 +9,35 @@ class ChatbotChannelsController < ApplicationController
 
   # GET /workspaces/:workspace_id/channels
   def workspace_index
-    @channels = ChatbotChannel.joins(:chatbot)
-                              .where(chatbots: { workspace_id: @workspace.id })
-                              .includes(:chatbot)
+    @channels = ChatbotChannel.joins(:ai_agent)
+                              .where(ai_agents: { workspace_id: @workspace.id })
+                              .includes(:ai_agent)
                               .order(created_at: :desc)
-    @chatbots = @workspace.chatbots.order(:name)
+    @ai_agents = @workspace.ai_agents.order(:name)
   end
 
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels
+  # GET /workspaces/:workspace_id/chatbots/:ai_agent_id/channels
   def index
-    @channels = @chatbot.chatbot_channels.order(created_at: :desc)
+    @channels = @ai_agent.chatbot_channels.order(created_at: :desc)
   end
 
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
+  # GET /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id
   def show
     @webhook_url = @channel.webhook_url
     @recent_conversations = @channel.conversations.order(last_message_at: :desc).limit(10)
   end
 
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/new
+  # GET /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/new
   def new
-    @channel = @chatbot.chatbot_channels.build
+    @channel = @ai_agent.chatbot_channels.build
   end
 
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/edit
+  # GET /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/edit
   def edit; end
 
-  # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels
+  # POST /workspaces/:workspace_id/chatbots/:ai_agent_id/channels
   def create
-    @channel = @chatbot.chatbot_channels.build(channel_params)
+    @channel = @ai_agent.chatbot_channels.build(channel_params)
 
     if @channel.save
       # Log channel creation
@@ -47,16 +47,16 @@ class ChatbotChannelsController < ApplicationController
         action: "chatbot_channel.created",
         auditable: @channel,
         occurred_at: Time.current,
-        metadata: { provider: @channel.provider, chatbot_id: @chatbot.id }
+        metadata: { provider: @channel.provider, ai_agent_id: @ai_agent.id }
       )
 
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.create_success")
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), notice: t("channels.create_success")
     else
       render :new, status: :unprocessable_content
     end
   end
 
-  # PATCH /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
+  # PATCH /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id
   def update
     if @channel.update(channel_params)
       # Log channel update
@@ -69,13 +69,13 @@ class ChatbotChannelsController < ApplicationController
         metadata: { provider: @channel.provider }
       )
 
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.update_success")
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), notice: t("channels.update_success")
     else
       render :edit, status: :unprocessable_content
     end
   end
 
-  # DELETE /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id
+  # DELETE /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id
   def destroy
     # Log before destruction
     AuditLog.create!(
@@ -84,14 +84,14 @@ class ChatbotChannelsController < ApplicationController
       action: "chatbot_channel.deleted",
       auditable: @channel,
       occurred_at: Time.current,
-      metadata: { provider: @channel.provider, chatbot_id: @chatbot.id }
+      metadata: { provider: @channel.provider, ai_agent_id: @ai_agent.id }
     )
 
     @channel.destroy!
-    redirect_to workspace_chatbot_channels_path(@workspace, @chatbot), notice: t("channels.delete_success")
+    redirect_to workspace_ai_agent_channels_path(@workspace, @ai_agent), notice: t("channels.delete_success")
   end
 
-  # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/test_connection
+  # POST /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/test_connection
   def test_connection
     result = @channel.test_connection
 
@@ -101,10 +101,10 @@ class ChatbotChannelsController < ApplicationController
       flash[:alert] = result[:message]
     end
 
-    redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel)
+    redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel)
   end
 
-  # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/activate
+  # POST /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/activate
   def activate
     if @channel.activate!
       AuditLog.create!(
@@ -115,17 +115,17 @@ class ChatbotChannelsController < ApplicationController
         occurred_at: Time.current,
         metadata: { provider: @channel.provider }
       )
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel),
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel),
                   notice: t("channels.activated_success")
     else
       error_details = @channel.errors.full_messages.join(", ")
       alert_msg = t("channels.activate_failed")
       alert_msg += ": #{error_details}" if error_details.present?
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: alert_msg
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), alert: alert_msg
     end
   end
 
-  # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/block
+  # POST /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/block
   def block
     if @channel.block!
       AuditLog.create!(
@@ -136,13 +136,14 @@ class ChatbotChannelsController < ApplicationController
         occurred_at: Time.current,
         metadata: { provider: @channel.provider }
       )
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), notice: t("channels.blocked_success")
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel),
+                  notice: t("channels.blocked_success")
     else
-      redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel), alert: t("channels.block_failed")
+      redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel), alert: t("channels.block_failed")
     end
   end
 
-  # POST /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/send_message
+  # POST /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/send_message
   def send_message
     chat_id = params[:chat_id].presence || @channel.outbound_channel_name.presence || @channel.external_identifier
     text = params[:message_text]
@@ -157,10 +158,10 @@ class ChatbotChannelsController < ApplicationController
       flash[:alert] = result[:message]
     end
 
-    redirect_to workspace_chatbot_channel_path(@workspace, @chatbot, @channel)
+    redirect_to workspace_ai_agent_channel_path(@workspace, @ai_agent, @channel)
   end
 
-  # GET /workspaces/:workspace_id/chatbots/:chatbot_id/channels/:id/lookup_max_chats
+  # GET /workspaces/:workspace_id/chatbots/:ai_agent_id/channels/:id/lookup_max_chats
   # Proxies GET /chats from the Max API and returns matching chats as JSON.
   # Used by the edit form to resolve a channel name/title to its numeric chat_id.
   def lookup_max_chats
@@ -226,11 +227,11 @@ class ChatbotChannelsController < ApplicationController
 
   def set_workspace_and_chatbot
     @workspace = Workspace.find(params[:workspace_id])
-    @chatbot = @workspace.chatbots.find(params[:chatbot_id])
+    @ai_agent = @workspace.ai_agents.find(params[:ai_agent_id])
   end
 
   def set_channel
-    @channel = @chatbot.chatbot_channels.find(params[:id])
+    @channel = @ai_agent.chatbot_channels.find(params[:id])
   end
 
   def authorize_workspace

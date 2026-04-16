@@ -5,21 +5,21 @@ class ChatbotStatisticsController < ApplicationController
 
   def show
     @period = params[:period] || "7d"
-    @stats = Statistics::TokenUsageAggregator.for_chatbot(@chatbot, period: @period)
-    @by_provider = Statistics::TokenUsageAggregator.by_provider(@chatbot, period: @period)
-    @by_channel = Statistics::TokenUsageAggregator.by_channel(@chatbot, period: @period)
-    @by_model = Statistics::TokenUsageAggregator.by_model(@chatbot, period: @period)
-    @daily_stats = Statistics::TokenUsageAggregator.daily_breakdown(@chatbot, period: @period)
+    @stats = Statistics::TokenUsageAggregator.for_ai_agent(@ai_agent, period: @period)
+    @by_provider = Statistics::TokenUsageAggregator.by_provider(@ai_agent, period: @period)
+    @by_channel = Statistics::TokenUsageAggregator.by_channel(@ai_agent, period: @period)
+    @by_model = Statistics::TokenUsageAggregator.by_model(@ai_agent, period: @period)
+    @daily_stats = Statistics::TokenUsageAggregator.daily_breakdown(@ai_agent, period: @period)
   end
 
   private
 
   def set_workspace_and_chatbot
     @workspace = Workspace.find(params[:workspace_id])
-    @chatbot = @workspace.chatbots.find(params[:chatbot_id])
+    @ai_agent = @workspace.ai_agents.find(params[:ai_agent_id])
   end
 
   def authorize_chatbot
-    authorize @chatbot
+    authorize @ai_agent
   end
 end

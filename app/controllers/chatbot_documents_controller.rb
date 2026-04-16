@@ -5,7 +5,7 @@ class ChatbotDocumentsController < ApplicationController
   before_action :authorize_document_management
 
   def index
-    @documents = @chatbot.chatbot_documents.order(created_at: :desc).page(params[:page])
+    @documents = @ai_agent.chatbot_documents.order(created_at: :desc).page(params[:page])
     @stats = document_stats
   end
 
@@ -14,14 +14,14 @@ class ChatbotDocumentsController < ApplicationController
   end
 
   def new
-    @document = @chatbot.chatbot_documents.build
+    @document = @ai_agent.chatbot_documents.build
   end
 
   def create
     uploaded_file = params[:file]
 
     unless uploaded_file.present?
-      @document = @chatbot.chatbot_documents.build
+      @document = @ai_agent.chatbot_documents.build
       @document.errors.add(:base, t("documents.errors.no_file"))
       render :new, status: :unprocessable_content
       return
@@ -33,7 +33,7 @@ class ChatbotDocumentsController < ApplicationController
 
       # Validate file size (5MB max)
       if content.bytesize > 5.megabytes
-        @document = @chatbot.chatbot_documents.build
+        @document = @ai_agent.chatbot_documents.build
         @document.errors.add(:base, t("documents.errors.file_too_large"))
         render :new, status: :unprocessable_content
         return
@@ -53,7 +53,7 @@ class ChatbotDocumentsController < ApplicationController
       end
 
       # Build document - save text directly without processing
-      @document = @chatbot.chatbot_documents.build(
+      @document = @ai_agent.chatbot_documents.build(
         filename: uploaded_file.original_filename,
         content_text: content.strip,
         file_size_bytes: content.bytesize,
@@ -61,13 +61,13 @@ class ChatbotDocumentsController < ApplicationController
       )
 
       if @document.save
-        redirect_to workspace_chatbot_documents_path(@workspace, @chatbot),
+        redirect_to workspace_ai_agent_documents_path(@workspace, @ai_agent),
                     notice: t("documents.upload_success")
       else
         render :new, status: :unprocessable_content
       end
     rescue StandardError => e
-      @document = @chatbot.chatbot_documents.build
+      @document = @ai_agent.chatbot_documents.build
       @document.errors.add(:base, t("documents.errors.upload_failed", error: e.message))
       render :new, status: :unprocessable_content
     end
@@ -75,14 +75,14 @@ class ChatbotDocumentsController < ApplicationController
 
   def destroy
     @document.destroy
-    redirect_to workspace_chatbot_documents_path(@workspace, @chatbot),
+    redirect_to workspace_ai_agent_documents_path(@workspace, @ai_agent),
                 notice: t("documents.delete_success")
   end
 
   def reindex
     # Trigger reindexing
     ProcessDocumentJob.perform_later(@document.id)
-    redirect_to workspace_chatbot_documents_path(@workspace, @chatbot),
+    redirect_to workspace_ai_agent_documents_path(@workspace, @ai_agent),
                 notice: I18n.t("documents.reindex_started")
   end
 
@@ -90,15 +90,15 @@ class ChatbotDocumentsController < ApplicationController
 
   def set_workspace_and_chatbot
     @workspace = Workspace.find(params[:workspace_id])
-    @chatbot = @workspace.chatbots.find(params[:chatbot_id])
+    @ai_agent = @workspace.ai_agents.find(params[:ai_agent_id])
   end
 
   def set_document
-    @document = @chatbot.chatbot_documents.find(params[:id])
+    @document = @ai_agent.chatbot_documents.find(params[:id])
   end
 
   def authorize_document_management
-    authorize @chatbot, :manage_documents?
+    authorize @ai_agent, :manage_documents?
   end
 
   def document_params
@@ -107,11 +107,11 @@ class ChatbotDocumentsController < ApplicationController
 
   def document_stats
     {
-      total: @chatbot.chatbot_documents.count,
-      pending: @chatbot.chatbot_documents.where(extraction_status: :pending).count,
-      processed: @chatbot.chatbot_documents.where(extraction_status: :processed).count,
-      failed: @chatbot.chatbot_documents.where(extraction_status: :failed).count,
-      total_size: @chatbot.chatbot_documents.sum(:file_size_bytes)
+      total: @ai_agent.chatbot_documents.count,
+      pending: @ai_agent.chatbot_documents.where(extraction_status: :pending).count,
+      processed: @ai_agent.chatbot_documents.where(extraction_status: :processed).count,
+      failed: @ai_agent.chatbot_documents.where(extraction_status: :failed).count,
+      total_size: @ai_agent.chatbot_documents.sum(:file_size_bytes)
     }
   end
 end

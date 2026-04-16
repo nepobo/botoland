@@ -6,7 +6,7 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
   end
 
   class MigrationChatbot < ApplicationRecord
-    self.table_name = "chatbots"
+    self.table_name = "ai_agents"
   end
 
   class MigrationChatbotDocument < ApplicationRecord
@@ -28,7 +28,7 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
 
     add_index :knowledge_bases, [:workspace_id, :slug], unique: true
 
-    add_reference :chatbots, :knowledge_base, foreign_key: true
+    add_reference :ai_agents, :knowledge_base, foreign_key: true
     add_reference :chatbot_documents, :knowledge_base, foreign_key: true
 
     remove_index :chatbot_documents, name: "idx_chatbot_documents_on_bot_and_checksum"
@@ -38,28 +38,26 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
               where: "(content_checksum IS NOT NULL)",
               name: "idx_chatbot_documents_on_kb_and_checksum"
 
-    change_column_null :chatbot_documents, :chatbot_id, true
+    change_column_null :chatbot_documents, :ai_agent_id, true
 
     backfill_knowledge_bases!
-
-    change_column_null :chatbot_documents, :knowledge_base_id, false
   end
 
   def down
     assign_documents_back_to_chatbots!
 
     change_column_null :chatbot_documents, :knowledge_base_id, true
-    change_column_null :chatbot_documents, :chatbot_id, false
+    change_column_null :chatbot_documents, :ai_agent_id, false
 
     remove_index :chatbot_documents, name: "idx_chatbot_documents_on_kb_and_checksum"
     add_index :chatbot_documents,
-              [:chatbot_id, :content_checksum],
+              [:ai_agent_id, :content_checksum],
               unique: true,
               where: "(content_checksum IS NOT NULL)",
               name: "idx_chatbot_documents_on_bot_and_checksum"
 
     remove_reference :chatbot_documents, :knowledge_base, foreign_key: true
-    remove_reference :chatbots, :knowledge_base, foreign_key: true
+    remove_reference :ai_agents, :knowledge_base, foreign_key: true
 
     drop_table :knowledge_bases
   end
@@ -75,7 +73,7 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
 
     MigrationWorkspace.find_each do |workspace|
       MigrationChatbot.where(workspace_id: workspace.id).find_each do |chatbot|
-        next unless MigrationChatbotDocument.where(chatbot_id: chatbot.id).exists?
+        next unless MigrationChatbotDocument.where(ai_agent_id: chatbot.id).exists?
 
         slug = unique_slug(chatbot_slug_source(chatbot), workspace.id, used_slugs[workspace.id])
         knowledge_base = MigrationKnowledgeBase.create!(
@@ -86,7 +84,7 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
         )
 
         chatbot.update_columns(knowledge_base_id: knowledge_base.id)
-        MigrationChatbotDocument.where(chatbot_id: chatbot.id).update_all(knowledge_base_id: knowledge_base.id)
+        MigrationChatbotDocument.where(ai_agent_id: chatbot.id).update_all(knowledge_base_id: knowledge_base.id)
       end
     end
   end
@@ -100,7 +98,7 @@ class CreateKnowledgeBasesAndAttachDocuments < ActiveRecord::Migration[8.1]
       chatbot_id = MigrationChatbot.where(knowledge_base_id: knowledge_base.id).pick(:id)
       next unless chatbot_id
 
-      MigrationChatbotDocument.where(knowledge_base_id: knowledge_base.id, chatbot_id: nil).update_all(chatbot_id: chatbot_id)
+      MigrationChatbotDocument.where(knowledge_base_id: knowledge_base.id, ai_agent_id: nil).update_all(ai_agent_id: chatbot_id)
     end
   end
 

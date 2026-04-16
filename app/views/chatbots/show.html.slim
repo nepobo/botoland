@@ -5,116 +5,126 @@
         div
           .flex.items-center.space-x-3.mb-2
             = link_to workspace_path(@workspace), class: "text-gray-600 hover:text-gray-900" do
-              | ← Back to #{@workspace.name}
-          h1.text-3xl.font-bold.text-gray-900 = @chatbot.name
-          p.mt-2.text-gray-600 = @chatbot.description
+              = t("chatbots.back_to", name: @workspace.name)
+          h1.text-3xl.font-bold.text-gray-900 = @ai_agent.name
+          p.mt-2.text-gray-600 = @ai_agent.description
           .flex.items-center.mt-3.space-x-3
-            - if @chatbot.published?
+            - if @ai_agent.published?
               - status_class = 'bg-green-100 text-green-800'
-            - elsif @chatbot.archived?
+            - elsif @ai_agent.archived?
               - status_class = 'bg-gray-100 text-gray-800'
             - else
               - status_class = 'bg-yellow-100 text-yellow-800'
             span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_class}"
-              = @chatbot.status.titleize
-              - if @chatbot.archived?
-                |  (Disabled)
+              = t("chatbots.statuses.#{@ai_agent.status}", default: @ai_agent.status.titleize)
             span.text-sm.text-gray-500
-              = @chatbot.ai_provider&.titleize
-              |  · #{@chatbot.ai_model}
+              = AiProviders::ProviderFactory.display_name(@ai_agent.ai_provider)
+              |  · #{@ai_agent.ai_model}
         .flex.space-x-3
-          = link_to "Test Chat", workspace_chatbot_test_chat_path(@workspace, @chatbot), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-          = link_to "Edit", edit_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-          - if @chatbot.test?
-            = button_to "Publish", publish_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-          - elsif @chatbot.published?
-            = button_to "Unpublish", unpublish_workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
+          - if @ai_agent.chat_ready?
+            = link_to t("chatbots.test_chat"), workspace_ai_agent_test_chat_path(@workspace, @ai_agent), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          - else
+            span.px-4.py-2.bg-gray-200.text-gray-400.rounded-lg.cursor-not-allowed.text-sm.select-none title=t("chatbots.test_chat_disabled_tooltip")
+              = t("chatbots.test_chat")
+          = link_to t("common.edit"), edit_workspace_ai_agent_path(@workspace, @ai_agent), class: "px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          - if @ai_agent.test?
+            = button_to t("chatbots.publish"), publish_workspace_ai_agent_path(@workspace, @ai_agent), class: "px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+          - elsif @ai_agent.published?
+            = button_to t("chatbots.unpublish"), unpublish_workspace_ai_agent_path(@workspace, @ai_agent), class: "px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
 
     .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Total Tokens
+        p.text-gray-600.text-sm = t("chatbots.stats.total_tokens")
         p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:total_tokens])
         p.text-xs.text-gray-500.mt-1
-          | #{number_with_delimiter(@stats[:total][:request_count])} requests
+          = "#{number_with_delimiter(@stats[:total][:request_count])} #{t('chatbots.stats.requests')}"
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Input Tokens
+        p.text-gray-600.text-sm = t("chatbots.stats.input_tokens")
         p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:input_tokens])
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Output Tokens
+        p.text-gray-600.text-sm = t("chatbots.stats.output_tokens")
         p.text-2xl.font-bold.text-gray-900.mt-2 = number_with_delimiter(@stats[:total][:output_tokens])
       .bg-white.rounded-lg.shadow.p-6
-        p.text-gray-600.text-sm Documents
+        p.text-gray-600.text-sm = t("chatbots.stats.documents")
         p.text-2xl.font-bold.text-gray-900.mt-2 = @rag_stats[:total_documents]
         p.text-xs.text-gray-500.mt-1
-          | #{@rag_stats[:indexed_chunks]} / #{@rag_stats[:total_chunks]} chunks indexed
+          = t("chatbots.stats.chunks_indexed", indexed: @rag_stats[:indexed_chunks], total: @rag_stats[:total_chunks])
 
     .mb-6
       .border-b.border-gray-200
         nav.-mb-px.flex.space-x-8
           button.border-indigo-500.text-indigo-600.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="overview" data-action="click->chatbot-tabs#show"
-            | Overview
+            = t("chatbots.tabs.overview")
           button.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="knowledge_base" data-action="click->chatbot-tabs#show"
-            | Knowledge Base
+            = t("chatbots.tabs.knowledge_base")
           button.border-transparent.text-gray-600.hover:text-gray-900.hover:border-gray-300.whitespace-nowrap.py-4.px-1.border-b-2.font-medium.text-sm type="button" data-chatbot-tabs-target="tab" data-tab-name="channels" data-action="click->chatbot-tabs#show"
-            | Channels (#{@channels.count})
+            = t("chatbots.tabs.channels", count: @channels.count)
 
     .bg-white.rounded-lg.shadow.p-6.mb-6 data-chatbot-tabs-target="panel" data-tab-panel="overview"
-      h3.text-lg.font-medium.text-gray-900.mb-4 Configuration
+      - unless @ai_agent.chat_ready?
+        .mb-4.rounded-lg.border.border-amber-200.bg-amber-50.px-4.py-3.text-sm.text-amber-800
+          - if @ai_agent.archived?
+            = t("chatbots.test_chat_disabled_archived")
+          - elsif @ai_agent.draft?
+            = t("chatbots.test_chat_disabled_draft")
+          - elsif @ai_agent.ai_provider.blank? || @ai_agent.ai_model.blank?
+            = t("chatbots.test_chat_disabled_no_provider")
+      h3.text-lg.font-medium.text-gray-900.mb-4 = t("chatbots.configuration.title")
       dl.grid.grid-cols-1.gap-4.sm:grid-cols-2
         div
-          dt.text-sm.font-medium.text-gray-600 AI Provider
-          dd.mt-1.text-sm.text-gray-900 = @chatbot.ai_provider&.titleize || "Not configured"
+          dt.text-sm.font-medium.text-gray-600 = t("chatbots.configuration.ai_provider")
+          dd.mt-1.text-sm.text-gray-900 = AiProviders::ProviderFactory.display_name(@ai_agent.ai_provider).presence || t("chatbots.configuration.not_configured")
         div
-          dt.text-sm.font-medium.text-gray-600 Model
-          dd.mt-1.text-sm.text-gray-900 = @chatbot.ai_model || "Not configured"
+          dt.text-sm.font-medium.text-gray-600 = t("chatbots.configuration.model")
+          dd.mt-1.text-sm.text-gray-900 = @ai_agent.ai_model || t("chatbots.configuration.not_configured")
         div
-          dt.text-sm.font-medium.text-gray-600 Logging Mode
-          dd.mt-1.text-sm.text-gray-900 = @chatbot.logging_mode&.titleize
+          dt.text-sm.font-medium.text-gray-600 = t("chatbots.configuration.logging_mode")
+          dd.mt-1.text-sm.text-gray-900 = t("chatbots.logging_modes.#{@ai_agent.logging_mode}", default: @ai_agent.logging_mode&.titleize)
         div
-          dt.text-sm.font-medium.text-gray-600 Active Version
+          dt.text-sm.font-medium.text-gray-600 = t("chatbots.configuration.active_version")
           dd.mt-1.text-sm.text-gray-900
-            | Version #{@chatbot.active_version&.version_number || 'N/A'}
+            = "#{t('chatbots.configuration.version_prefix')} #{@ai_agent.active_version&.version_number || t('common.not_available')}"
         div
-          dt.text-sm.font-medium.text-gray-600 Knowledge Base
-          dd.mt-1.text-sm.text-gray-900 = @knowledge_base&.name || "Not selected"
+          dt.text-sm.font-medium.text-gray-600 = t("chatbots.configuration.knowledge_base")
+          dd.mt-1.text-sm.text-gray-900 = @knowledge_base&.name || t("chatbots.configuration.not_selected")
 
     .bg-white.rounded-lg.shadow.p-6.mb-6.hidden data-chatbot-tabs-target="panel" data-tab-panel="knowledge_base"
-      h3.text-lg.font-medium.text-gray-900.mb-4 Knowledge Base
+      h3.text-lg.font-medium.text-gray-900.mb-4 = t("chatbots.knowledge_base.title")
       - if @knowledge_base
         p.text-sm.text-gray-700
-          strong Name:
+          strong = "#{t('chatbots.knowledge_base.name_label')}:"
           |  #{@knowledge_base.name}
         - if @knowledge_base.description.present?
           p.text-sm.text-gray-600.mt-2 = @knowledge_base.description
         .mt-4.grid.grid-cols-1.md:grid-cols-3.gap-4
           .rounded-lg.border.border-gray-200.bg-gray-50.p-4
-            p.text-xs.text-gray-500 Documents
+            p.text-xs.text-gray-500 = t("chatbots.knowledge_base.documents")
             p.text-xl.font-semibold.text-gray-900.mt-1 = @knowledge_base.chatbot_documents.count
           .rounded-lg.border.border-gray-200.bg-gray-50.p-4
-            p.text-xs.text-gray-500 Indexed chunks
+            p.text-xs.text-gray-500 = t("chatbots.knowledge_base.indexed_chunks")
             p.text-xl.font-semibold.text-gray-900.mt-1 = @rag_stats[:indexed_chunks]
           .rounded-lg.border.border-gray-200.bg-gray-50.p-4
-            p.text-xs.text-gray-500 Total chunks
+            p.text-xs.text-gray-500 = t("chatbots.knowledge_base.total_chunks")
             p.text-xl.font-semibold.text-gray-900.mt-1 = @rag_stats[:total_chunks]
         .mt-4
-          = link_to "Open Knowledge Base", workspace_knowledge_base_path(@workspace, @knowledge_base), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          = link_to t("chatbots.knowledge_base.open"), workspace_knowledge_base_path(@workspace, @knowledge_base), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
       - else
-        p.text-sm.text-gray-600 No knowledge base selected for this chatbot.
+        p.text-sm.text-gray-600 = t("chatbots.knowledge_base.none_selected")
         .mt-4
-          = link_to "Select Knowledge Base", edit_workspace_chatbot_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          = link_to t("chatbots.knowledge_base.select"), edit_workspace_ai_agent_path(@workspace, @ai_agent), class: "inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
 
     .bg-white.rounded-lg.shadow.p-6.mb-6.hidden data-chatbot-tabs-target="panel" data-tab-panel="channels"
-      h3.text-lg.font-medium.text-gray-900.mb-4 Channels
+      h3.text-lg.font-medium.text-gray-900.mb-4 = t("chatbots.channels.title")
       - if @channels.any?
         .space-y-3
           - @channels.each do |channel|
             .rounded-lg.border.border-gray-200.p-4.flex.items-center.justify-between
               div
-                p.text-sm.font-medium.text-gray-900 = channel.name.presence || "Channel ##{channel.id}"
+                p.text-sm.font-medium.text-gray-900 = channel.name.presence || t("chatbots.channels.default_name", id: channel.id)
                 p.text-xs.text-gray-600.mt-1
                   | #{channel.provider} · #{channel.status}
-              = link_to "Open", workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 text-sm"
+              = link_to t("chatbots.channels.open"), workspace_ai_agent_channel_path(@workspace, @ai_agent, channel), class: "inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 text-sm"
       - else
-        p.text-sm.text-gray-600 No channels configured yet.
+        p.text-sm.text-gray-600 = t("chatbots.channels.none")
       .mt-4
-        = link_to "Manage Channels", workspace_chatbot_channels_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+        = link_to t("chatbots.channels.manage"), workspace_ai_agent_channels_path(@workspace, @ai_agent), class: "inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"

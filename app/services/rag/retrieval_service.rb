@@ -1,11 +1,18 @@
 # RAG retrieval service for finding relevant document chunks
 module Rag
   class RetrievalService
-    attr_reader :chatbot, :provider
+    attr_reader :ai_agent, :provider
 
-    # @param chatbot [Chatbot] The chatbot to retrieve documents for
+    # @param chatbot [AiAgent] The chatbot to retrieve documents for
     def initialize(chatbot)
-      @chatbot = chatbot
+      @ai_agent = chatbot
+
+      Rails.logger.info(
+        "[AI_DEBUG][RAG] initialize ai_agent_id=#{ai_agent.id.inspect} " \
+        "ai_agent_name=#{ai_agent.name.inspect} knowledge_base_id=#{ai_agent.knowledge_base_id.inspect} " \
+        "provider=#{ai_agent.ai_provider.inspect} model=#{ai_agent.ai_model.inspect}"
+      )
+
       @provider = build_provider
     end
 
@@ -14,19 +21,45 @@ module Rag
     # @param limit [Integer] Maximum number of chunks to retrieve
     # @return [Array<ChatbotDocumentChunk>] Relevant chunks sorted by relevance
     def retrieve(query, limit: 5)
-      return [] unless chatbot_has_documents?
+      unless ai_agent_has_documents?
+        Rails.logger.info(
+          "[AI_DEBUG][RAG] retrieve skipped ai_agent_id=#{ai_agent.id.inspect} " \
+          "knowledge_base_id=#{ai_agent.knowledge_base_id.inspect} reason=no_documents"
+        )
+        return []
+      end
 
-      if vector_search_available?
+      total_documents = documents_scope.count
+      total_chunks = total_chunk_count
+      indexed_chunks = indexed_chunk_count
+      query_terms = extract_query_terms(query)
+      use_vector_search = provider&.embeddings_supported? && indexed_chunks.positive?
+
+      Rails.logger.info(
+        "[AI_DEBUG][RAG] retrieve ai_agent_id=#{ai_agent.id.inspect} " \
+        "knowledge_base_id=#{ai_agent.knowledge_base_id.inspect} limit=#{limit} " \
+        "documents=#{total_documents} total_chunks=#{total_chunks} indexed_chunks=#{indexed_chunks} " \
+        "vector_available=#{use_vector_search} query=#{query.to_s.truncate(120).inspect} " \
+        "terms=#{query_terms.join(',')}"
+      )
+
+      if use_vector_search
         query_embedding = generate_query_embedding(query)
         if query_embedding
           chunks = find_similar_chunks(query_embedding, limit)
-          Rails.logger.info("RAG retrieval mode=vector chatbot_id=#{chatbot.id} chunks=#{chunks.size}")
+          Rails.logger.info(
+            "[AI_DEBUG][RAG] retrieve vector ai_agent_id=#{ai_agent.id.inspect} " \
+            "chunks=#{chunks.size} chunk_ids=#{chunks.map(&:id).join(',')}"
+          )
           return chunks if chunks.any?
         end
       end
 
       chunks = find_keyword_chunks(query, limit)
-      Rails.logger.info("RAG retrieval mode=keyword chatbot_id=#{chatbot.id} chunks=#{chunks.size}")
+      Rails.logger.info(
+        "[AI_DEBUG][RAG] retrieve keyword ai_agent_id=#{ai_agent.id.inspect} " \
+        "chunks=#{chunks.size} chunk_ids=#{chunks.map(&:id).join(',')}"
+      )
       chunks
     end
 
@@ -74,26 +107,41 @@ module Rag
     private
 
     def build_provider
-      return nil unless chatbot.ai_provider && chatbot.ai_model
+      return nil unless ai_agent.ai_provider && ai_agent.ai_model
 
       AiProviders::ConnectionRegistry.resolve(
-        provider: chatbot.ai_provider,
-        model: chatbot.ai_model
+        provider: ai_agent.ai_provider,
+        model: ai_agent.ai_model,
+        ai_agent: ai_agent
       )
     rescue StandardError => e
-      Rails.logger.error("Failed to build AI provider: #{e.message}")
+      Rails.logger.error(
+        "[AI_DEBUG][RAG] failed to build AI provider ai_agent_id=#{ai_agent.id.inspect} " \
+        "provider=#{ai_agent.ai_provider.inspect} model=#{ai_agent.ai_model.inspect} " \
+        "error=#{e.class}: #{e.message}"
+      )
       nil
     end
 
-    def chatbot_has_documents?
+    def ai_agent_has_documents?
       documents_scope.exists?
     end
 
     def generate_query_embedding(query)
       result = provider.generate_embeddings(query)
-      result[:embedding]
+      embedding = result[:embedding]
+
+      Rails.logger.info(
+        "[AI_DEBUG][RAG] query_embedding ai_agent_id=#{ai_agent.id.inspect} " \
+        "embedding_size=#{embedding.respond_to?(:size) ? embedding.size : 'unknown'}"
+      )
+
+      embedding
     rescue StandardError => e
-      Rails.logger.error("Failed to generate query embedding: #{e.message}")
+      Rails.logger.error(
+        "[AI_DEBUG][RAG] failed to generate query embedding ai_agent_id=#{ai_agent.id.inspect} " \
+        "error=#{e.class}: #{e.message}"
+      )
       nil
     end
 
@@ -115,7 +163,15 @@ module Rag
 
     def find_keyword_chunks(query, limit)
       terms = extract_query_terms(query)
-      return chunks_scope.limit(limit).to_a if terms.empty?
+
+      if terms.empty?
+        fallback_chunks = chunks_scope.limit(limit).to_a
+        Rails.logger.info(
+          "[AI_DEBUG][RAG] keyword empty_terms ai_agent_id=#{ai_agent.id.inspect} " \
+          "fallback_chunk_ids=#{fallback_chunks.map(&:id).join(',')}"
+        )
+        return fallback_chunks
+      end
 
       conditions = terms.map { "chatbot_document_chunks.content ILIKE ?" }.join(" OR ")
       values = terms.map { |term| "%#{ActiveRecord::Base.sanitize_sql_like(term)}%" }
@@ -125,13 +181,26 @@ module Rag
                .sort_by { |chunk| -keyword_match_score(chunk.content, terms) }
                .first(limit)
 
+      Rails.logger.info(
+        "[AI_DEBUG][RAG] keyword candidates ai_agent_id=#{ai_agent.id.inspect} " \
+        "terms=#{terms.join(',')} candidates=#{candidates.size} ranked=#{ranked.size}"
+      )
+
       return ranked if ranked.any?
 
       # Hard fallback for providers without embeddings (e.g., DeepSeek):
       # still include knowledge base context in the prompt.
-      chunks_scope.order(created_at: :desc).limit(limit).to_a
+      fallback_chunks = chunks_scope.order(created_at: :desc).limit(limit).to_a
+      Rails.logger.warn(
+        "[AI_DEBUG][RAG] keyword fallback_recent_chunks ai_agent_id=#{ai_agent.id.inspect} " \
+        "chunk_ids=#{fallback_chunks.map(&:id).join(',')}"
+      )
+      fallback_chunks
     rescue StandardError => e
-      Rails.logger.error("Failed to retrieve chunks by keywords: #{e.message}")
+      Rails.logger.error(
+        "[AI_DEBUG][RAG] failed to retrieve chunks by keywords ai_agent_id=#{ai_agent.id.inspect} " \
+        "error=#{e.class}: #{e.message}"
+      )
       []
     end
 
@@ -163,15 +232,15 @@ module Rag
     end
 
     def documents_scope
-      return ChatbotDocument.none unless chatbot.knowledge_base_id
+      return ChatbotDocument.none unless ai_agent.knowledge_base_id
 
-      chatbot.knowledge_base_documents
+      ai_agent.knowledge_base_documents
     end
 
     def chunks_scope
       ChatbotDocumentChunk
         .joins(:chatbot_document)
-        .where(chatbot_documents: { knowledge_base_id: chatbot.knowledge_base_id })
+        .where(chatbot_documents: { knowledge_base_id: ai_agent.knowledge_base_id })
     end
   end
 end

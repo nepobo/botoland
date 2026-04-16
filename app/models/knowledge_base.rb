@@ -2,7 +2,7 @@ class KnowledgeBase < ApplicationRecord
   belongs_to :workspace
 
   has_many :chatbot_documents, dependent: :destroy
-  has_many :chatbots, dependent: :nullify
+  has_many :ai_agents, dependent: :nullify
 
   validates :name, :slug, presence: true
   validates :slug, uniqueness: { scope: :workspace_id }

@@ -1,4 +1,4 @@
-class Chatbot < ApplicationRecord
+class AiAgent < ApplicationRecord
   belongs_to :workspace
   belongs_to :knowledge_base, optional: true
   belongs_to :active_version, class_name: "ChatbotVersion", optional: true
@@ -24,6 +24,12 @@ class Chatbot < ApplicationRecord
 
   def active_knowledge_base_revision
     active_version&.knowledge_base_revision || knowledge_base_revisions.order(version_number: :desc).first
+  end
+
+  # Returns true when the agent is ready to receive test chat messages.
+  # Requires an active status (test or published) and configured provider + model.
+  def chat_ready?
+    (test? || published?) && ai_provider.present? && ai_model.present?
   end
 
   def knowledge_base_documents

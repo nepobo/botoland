@@ -2,13 +2,13 @@
   .max-w-7xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
     .mb-8
       .flex.items-center.space-x-3.mb-4
-        = link_to workspace_chatbot_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
-          | ← #{t("documents.back_to_chatbot", chatbot_name: @chatbot.name)}
+        = link_to workspace_ai_agent_path(@workspace, @ai_agent), class: "text-gray-600 hover:text-gray-900" do
+          | ← #{t("documents.back_to_ai_agent", ai_agent_name: @ai_agent.name)}
       .flex.justify-between.items-center
         div
           h1.text-3xl.font-bold.text-gray-900 = t("documents.title")
-          p.mt-2.text-gray-600 = t("documents.manage", chatbot_name: @chatbot.name)
-        = link_to t("documents.upload"), new_workspace_chatbot_document_path(@workspace, @chatbot), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          p.mt-2.text-gray-600 = t("documents.manage", ai_agent_name: @ai_agent.name)
+        = link_to t("documents.upload"), new_workspace_ai_agent_document_path(@workspace, @ai_agent), class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
 
     .grid.grid-cols-1.md:grid-cols-4.gap-6.mb-8
       .bg-white.rounded-lg.shadow.p-6
@@ -50,7 +50,7 @@
                           path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
                       .ml-3
                         .text-sm.font-medium.text-gray-900
-                          = link_to document.filename, workspace_chatbot_document_path(@workspace, @chatbot, document), class: "hover:text-indigo-600"
+                          = link_to document.filename, workspace_ai_agent_document_path(@workspace, @ai_agent, document), class: "hover:text-indigo-600"
                   td.px-6.py-4.whitespace-nowrap.text-sm.text-gray-500 = number_to_human_size(document.file_size_bytes)
                   td.px-6.py-4.whitespace-nowrap
                     - case document.extraction_status
@@ -74,10 +74,10 @@
                     = time_ago_in_words(document.created_at)
                     |  #{t("common.ago")}
                   td.px-6.py-4.whitespace-nowrap.text-right.text-sm.font-medium.space-x-2
-                    = link_to t("common.view"), workspace_chatbot_document_path(@workspace, @chatbot, document), class: "text-indigo-600 hover:text-indigo-900"
+                    = link_to t("common.view"), workspace_ai_agent_document_path(@workspace, @ai_agent, document), class: "text-indigo-600 hover:text-indigo-900"
                     - if document.failed?
-                      = button_to "Reindex", reindex_workspace_chatbot_document_path(@workspace, @chatbot, document), method: :post, class: "text-yellow-600 hover:text-yellow-900"
-                    = button_to t("common.delete"), workspace_chatbot_document_path(@workspace, @chatbot, document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, class: "text-red-600 hover:text-red-900"
+                      = button_to "Reindex", reindex_workspace_ai_agent_document_path(@workspace, @ai_agent, document), method: :post, class: "text-yellow-600 hover:text-yellow-900"
+                    = button_to t("common.delete"), workspace_ai_agent_document_path(@workspace, @ai_agent, document), method: :delete, form: { data: { turbo_confirm: t("documents.delete_confirm") } }, class: "text-red-600 hover:text-red-900"
 
         - if @documents.respond_to?(:total_pages) && @documents.total_pages > 1
           .px-6.py-4.border-t.border-gray-200
@@ -89,7 +89,7 @@
           h3.mt-2.text-sm.font-medium.text-gray-900 = t("documents.no_documents")
           p.mt-1.text-sm.text-gray-500 = t("documents.no_documents_help")
           .mt-6
-            = link_to t("documents.upload"), new_workspace_chatbot_document_path(@workspace, @chatbot), class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+            = link_to t("documents.upload"), new_workspace_ai_agent_document_path(@workspace, @ai_agent), class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
 
     .mt-6.bg-blue-50.border.border-blue-200.rounded-lg.p-4
       .flex

@@ -1,7 +1,7 @@
 class CreateChatbotVersions < ActiveRecord::Migration[8.1]
   def change
     create_table :chatbot_versions do |t|
-      t.references :chatbot, null: false, foreign_key: true
+      t.references :ai_agent, null: false, foreign_key: true
       t.integer :version_number, null: false
       t.text :system_prompt, null: false, default: ""
       t.jsonb :model_settings, null: false, default: {}
@@ -14,6 +14,6 @@ class CreateChatbotVersions < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :chatbot_versions, [ :chatbot_id, :version_number ], unique: true
+    add_index :chatbot_versions, [ :ai_agent_id, :version_number ], unique: true
   end
 end

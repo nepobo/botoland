@@ -9,7 +9,7 @@ div id=dom_id(message) class=flex_class
     .flex.items-start.space-x-2
       div
         p class=author_class
-          = is_user ? "You" : chatbot.name
+          = is_user ? "You" : ai_agent.name
         div class=content_class
           = message.content
         - if message.token_count.to_i > 0

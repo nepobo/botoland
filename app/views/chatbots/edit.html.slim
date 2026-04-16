@@ -3,59 +3,59 @@
     .md:flex.md:items-center.md:justify-between.mb-8
       .flex-1.min-w-0
         .flex.items-center.space-x-3.mb-2
-          = link_to workspace_chatbot_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
-            | ← Back to #{@chatbot.name}
-        h1.text-3xl.font-bold.text-gray-900 Edit Chatbot
+          = link_to workspace_ai_agent_path(@workspace, @ai_agent), class: "text-gray-600 hover:text-gray-900" do
+            = t("chatbots.back_to", name: @ai_agent.name)
+        h1.text-3xl.font-bold.text-gray-900 = t("chatbots.edit")
 
     .bg-white.rounded-lg.shadow-lg.max-w-2xl
       .px-6.py-8
-        = form_with model: [@workspace, @chatbot], class: "space-y-6", data: { controller: "chatbot-form", chatbot_form_models_value: @provider_models } do |form|
-          = render "devise/shared/error_messages", resource: @chatbot
+        = form_with model: [@workspace, @ai_agent], class: "space-y-6", data: { controller: "chatbot-form", chatbot_form_models_value: @provider_models } do |form|
+          = render "devise/shared/error_messages", resource: @ai_agent
 
           div
-            = form.label :name, "Bot Name", class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.label :name, t("chatbots.fields.name"), class: "block text-sm font-medium text-gray-700 mb-1"
             = form.text_field :name, autofocus: true, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
 
           div
-            = form.label :slug, class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.label :slug, t("chatbots.fields.slug"), class: "block text-sm font-medium text-gray-700 mb-1"
             = form.text_field :slug, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
 
           div
-            = form.label :description, class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.label :description, t("chatbots.fields.description"), class: "block text-sm font-medium text-gray-700 mb-1"
             = form.text_area :description, rows: 3, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
 
           div
-            = form.label :ai_provider, "AI Provider", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :ai_provider, options_for_select(@provider_options, @chatbot.ai_provider), { include_blank: "Select a provider" }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", disabled: @provider_options.empty?, data: { action: "change->chatbot-form#updateModels", chatbot_form_target: "provider" }
+            = form.label :ai_provider, t("chatbots.fields.ai_provider"), class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.select :ai_provider, options_for_select(@provider_options, @ai_agent.ai_provider), { include_blank: t("chatbots.fields.ai_provider_select") }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", disabled: @provider_options.empty?, data: { action: "change->chatbot-form#updateModels", chatbot_form_target: "provider" }
             - if @provider_options.empty?
-              p.mt-1.text-xs.text-amber-700 No providers are available. Add provider credentials and sync AI connections.
+              p.mt-1.text-xs.text-amber-700 = t("chatbots.fields.ai_provider_empty")
             - elsif @unavailable_providers.any?
-              p.mt-1.text-xs.text-amber-700
-                | Unavailable providers: #{@unavailable_providers.map { |provider| provider[:provider_label] }.join(", ")}
+              p.mt-1.text-xs.text-amber-700 = t("chatbots.fields.ai_provider_unavailable", providers: @unavailable_providers.map { |p| p[:provider_label] }.join(", "))
 
           div
-            = form.label :ai_model, "Model", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :ai_model, options_for_select([], @chatbot.ai_model), { include_blank: "Select a model" }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", data: { chatbot_form_target: "model" }
-            p.mt-1.text-xs.text-gray-500 Select a model from the available options for the chosen provider
+            = form.label :ai_model, t("chatbots.fields.model"), class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.select :ai_model, options_for_select([], @ai_agent.ai_model), { include_blank: t("chatbots.fields.model_select") }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", data: { chatbot_form_target: "model" }
+            p.mt-1.text-xs.text-gray-500 = t("chatbots.fields.model_hint")
 
           div
-            = form.label :logging_mode, "Logging Mode", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :logging_mode, options_for_select([["Full Logging", "full_logging"], ["Masked Logging", "masked_logging"], ["Logging Disabled", "logging_disabled"]], @chatbot.logging_mode), {}, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            = form.label :logging_mode, t("chatbots.fields.logging_mode"), class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.select :logging_mode, options_for_select([[t("chatbots.logging_modes.full_logging"), "full_logging"], [t("chatbots.logging_modes.masked_logging"), "masked_logging"], [t("chatbots.logging_modes.logging_disabled"), "logging_disabled"]], @ai_agent.logging_mode), {}, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
 
           div
-            = form.label :status, "Bot Status", class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :status, options_for_select([["Draft", "draft"], ["Test", "test"], ["Published", "published"], ["Archived (Disabled)", "archived"]], @chatbot.status), {}, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            p.mt-1.text-xs.text-gray-500 Set to "Archived" to disable the bot
+            = form.label :status, t("chatbots.fields.status"), class: "block text-sm font-medium text-gray-700 mb-1"
+            = form.select :status, options_for_select([[t("chatbots.statuses.draft"), "draft"], [t("chatbots.statuses.test"), "test"], [t("chatbots.statuses.published"), "published"], [t("chatbots.statuses.archived"), "archived"]], @ai_agent.status), {}, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            p.mt-1.text-xs.text-gray-500 = t("chatbots.fields.status_hint")
 
           div
             = form.label :knowledge_base_id, t("knowledge_bases.field_for_chatbot"), class: "block text-sm font-medium text-gray-700 mb-1"
-            = form.select :knowledge_base_id, options_from_collection_for_select(@knowledge_bases, :id, :name, @chatbot.knowledge_base_id), { include_blank: t("knowledge_bases.select_for_chatbot") }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            = form.select :knowledge_base_id, options_from_collection_for_select(@knowledge_bases, :id, :name, @ai_agent.knowledge_base_id), { include_blank: t("knowledge_bases.select_for_chatbot") }, class: "appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-gray-900 bg-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             p.mt-1.text-xs.text-gray-500 = t("knowledge_bases.chatbot_hint")
 
           .flex.items-center.justify-end.space-x-3.pt-4
             .flex.items-center.space-x-3
-              = link_to "Cancel", workspace_chatbot_path(@workspace, @chatbot), class: "px-4 py-2 text-gray-700 hover:text-gray-900"
-              = form.submit "Save Changes", class: "px-6 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              = link_to t("common.cancel"), workspace_ai_agent_path(@workspace, @ai_agent), class: "px-4 py-2 text-gray-700 hover:text-gray-900"
+              = form.submit t("chatbots.save_changes"), class: "px-6 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
 
     .mt-6.max-w-2xl
-      = button_to "Delete Bot", workspace_chatbot_path(@workspace, @chatbot), method: :delete, data: { turbo_confirm: "Are you sure? This will delete all conversations, documents, and statistics." }, class: "text-red-600 hover:text-red-700 text-sm"
+      = button_to t("chatbots.delete"), workspace_ai_agent_path(@workspace, @ai_agent), method: :delete, data: { turbo_confirm: t("chatbots.delete_confirm") }, class: "text-red-600 hover:text-red-700 text-sm"
+

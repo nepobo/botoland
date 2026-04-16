@@ -2,14 +2,14 @@
   .max-w-2xl.mx-auto.px-4.sm:px-6.lg:px-8.py-8
     .mb-8
       .flex.items-center.space-x-3.mb-4
-        = link_to workspace_chatbot_documents_path(@workspace, @chatbot), class: "text-gray-600 hover:text-gray-900" do
+        = link_to workspace_ai_agent_documents_path(@workspace, @ai_agent), class: "text-gray-600 hover:text-gray-900" do
           | ← Back to Documents
       h1.text-3xl.font-bold.text-gray-900 Upload Text Document
       p.mt-2.text-gray-600
-        | Add a .txt file to #{@chatbot.name}'s knowledge base
+        | Add a .txt file to #{@ai_agent.name}'s knowledge base
 
     .bg-white.rounded-lg.shadow.p-6
-      = form_with url: workspace_chatbot_documents_path(@workspace, @chatbot), method: :post, multipart: true, local: true do |form|
+      = form_with url: workspace_ai_agent_documents_path(@workspace, @ai_agent), method: :post, multipart: true, local: true do |form|
         .space-y-6
           div
             label.block.text-sm.font-medium.text-gray-700.mb-2 for="file-upload"
@@ -32,7 +32,7 @@
                         li = message
 
           .flex.justify-end.gap-3
-            = link_to "Cancel", workspace_chatbot_documents_path(@workspace, @chatbot), class: "px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+            = link_to "Cancel", workspace_ai_agent_documents_path(@workspace, @ai_agent), class: "px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
             button.px-4.py-2.bg-indigo-600.text-white.rounded-lg.hover:bg-indigo-700.font-medium type="submit"
               | Upload Document
 

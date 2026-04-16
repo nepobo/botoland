@@ -6,8 +6,8 @@
         p.mt-2.text-gray-400
           = link_to @workspace.name, @workspace, class: "hover:text-white"
           |  / 
-          = link_to @chatbot.name, [@workspace, @chatbot], class: "hover:text-white"
-      = link_to new_workspace_chatbot_channel_path(@workspace, @chatbot), class: "px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
+          = link_to @ai_agent.name, [@workspace, @ai_agent], class: "hover:text-white"
+      = link_to new_workspace_ai_agent_channel_path(@workspace, @ai_agent), class: "px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
         = t('channels.add')
 
   - if @channels.any?
@@ -69,14 +69,14 @@
               .text-red-400.text-xs.mt-2
                 = channel.last_outbound_error.truncate(50)
           .flex.space-x-2
-            = link_to workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
+            = link_to workspace_ai_agent_channel_path(@workspace, @ai_agent, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
               = t('common.view')
-            = link_to edit_workspace_chatbot_channel_path(@workspace, @chatbot, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
+            = link_to edit_workspace_ai_agent_channel_path(@workspace, @ai_agent, channel), class: "flex-1 px-3 py-2 bg-gray-700 text-white text-center rounded hover:bg-gray-600 transition text-sm" do
               = t('common.edit')
   - else
     .bg-gray-800.rounded-lg.p-12.text-center.border.border-gray-700
       .text-6xl.mb-4 📡
       h3.text-xl.font-semibold.text-white.mb-2 = t('channels.no_channels')
       p.text-gray-400.mb-6 = t('channels.connect_description')
-      = link_to new_workspace_chatbot_channel_path(@workspace, @chatbot), class: "inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
+      = link_to new_workspace_ai_agent_channel_path(@workspace, @ai_agent), class: "inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" do
         = t('channels.add')

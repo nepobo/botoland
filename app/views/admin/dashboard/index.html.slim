@@ -13,8 +13,8 @@ section.space-y-8
       p.mt-2.text-3xl.font-semibold.text-gray-900 = @workspaces_count
       = link_to t("common.view_all"), admin_workspaces_path, class: "mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-700"
     .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
-      p.text-sm.text-gray-600 = t("admin.stats.total_chatbots")
-      p.mt-2.text-3xl.font-semibold.text-gray-900 = @chatbots_count
+      p.text-sm.text-gray-600 = t("admin.stats.total_ai_agents")
+      p.mt-2.text-3xl.font-semibold.text-gray-900 = @ai_agents_count
     .rounded-2xl.border.border-gray-200.bg-white.shadow.p-5
       p.text-sm.text-gray-600 = t("admin.ai_providers.title")
       p.mt-2.text-3xl.font-semibold.text-gray-900 = @ai_agent_connections_count
