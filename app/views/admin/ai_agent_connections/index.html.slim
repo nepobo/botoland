@@ -39,7 +39,7 @@
               - if !connection.credentials_configured?
                 = t("admin.ai_providers.not_testable")
               - elsif connection.last_tested_at.present?
-                = l(connection.last_tested_at, format: :short)
+                = l(connection.last_tested_at, format: I18n.t("time.formats.short", default: "%Y-%m-%d %H:%M"))
                 br
                 - if connection.test_passed?
                   span.text-green-600 = t("admin.ai_providers.test_passed")

@@ -38,6 +38,11 @@ ru:
     en: "English"
     ru: "Русский"
 
+  time:
+    formats:
+      short: "%d.%m.%Y %H:%M"
+      long: "%d.%m.%Y %H:%M:%S"
+
   auth:
     sign_in_to: "Вход в %{app_name}"
     create_account: "Создайте аккаунт"

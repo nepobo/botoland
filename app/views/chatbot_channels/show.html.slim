@@ -166,7 +166,7 @@
               p.text-gray-400.text-xs
                 = t('channels.started')
                 | : 
-                = l(conversation.started_at, format: :short)
+                = l(conversation.started_at, format: I18n.t("time.formats.short", default: "%Y-%m-%d %H:%M"))
             - if conversation.last_message_at
               p.text-gray-400.text-sm
                 = time_ago_in_words(conversation.last_message_at)

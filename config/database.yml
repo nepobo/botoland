@@ -94,7 +94,7 @@ production:
     database: <%= ENV.fetch("POSTGRES_DB", "chatgrid_production") %>
     username: <%= ENV.fetch("POSTGRES_USER", "chatgrid_user") %>
     password: <%= ENV["POSTGRES_PASSWORD"] || ENV["BOTOLAND_DATABASE_PASSWORD"] || "" %>
-    host: <%= ENV.fetch("DB_HOST", "10.16.0.1") %>
+    host: <%= ENV.fetch("DB_HOST", "chatgrid-db") %>
     port: <%= ENV.fetch("DB_PORT", 5432) %>
   cache:
     <<: *primary_production

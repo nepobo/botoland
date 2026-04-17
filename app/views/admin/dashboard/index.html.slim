@@ -26,6 +26,6 @@ section.space-y-8
       - @audit_logs.each do |log|
         .flex.items-center.justify-between.border-b.border-gray-200.pb-3.text-sm.last:border-b-0.last:pb-0
           span.text-gray-900 = log.action
-          span.text-gray-600 = l(log.occurred_at, format: :short)
+          span.text-gray-600 = l(log.occurred_at, format: I18n.t("time.formats.short", default: "%Y-%m-%d %H:%M"))
       - if @audit_logs.empty?
         p.text-sm.text-gray-600 = t("admin.no_audit_logs")

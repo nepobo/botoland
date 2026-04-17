@@ -36,7 +36,7 @@ section.space-y-8
             div
               p.text-sm.font-semibold.text-gray-900 = log.action
               p.text-xs.text-gray-600
-                | #{l(log.occurred_at, format: :short)} · workspace ##{log.workspace_id}
+                | #{l(log.occurred_at, format: I18n.t("time.formats.short", default: "%Y-%m-%d %H:%M"))} · workspace ##{log.workspace_id}
             - provider = log.metadata["provider"]
             - if provider.present?
               span.rounded-full.bg-gray-100.px-3.py-1.text-xs.font-medium.text-gray-700 = provider
